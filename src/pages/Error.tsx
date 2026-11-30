@@ -20,7 +20,7 @@ const Error: Component<{}> = () => {
         </div>
         <button class="btn btn-floating -mt-5 relative" onClick={handleBackToHome}>
           <HomeIcon />
-          <span>Back to Home</span>
+          <span>Home</span>
         </button>
       </div>
     </div>
