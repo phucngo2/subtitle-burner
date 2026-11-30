@@ -1,0 +1,100 @@
+import {
+  ERROR_PATH,
+  HOME_PATH,
+  RENDERING_PATH,
+  SETTINGS_PATH,
+  SUCCESS_PATH,
+} from "@/config/routes.config";
+import {
+  FFMPEG_STATE,
+  ffmpegState,
+  setFFmpegDownloadedMb,
+  setFFmpegDownloadProgress,
+  setFFmpegState,
+  setFFmpegTotalMb,
+  setFFmpegVersion,
+} from "@/signals/ffmpeg-info.signal";
+import { useLocation, useNavigate } from "@solidjs/router";
+import {
+  cancelPreviewRender,
+  PREVIEW_OUTPUT,
+  PREVIEW_VERSION,
+  previewProgress,
+  setRenderOutcome,
+} from "./tauri-core";
+
+export default function PreviewControls() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const changeScreen = (path: string) => {
+    cancelPreviewRender();
+    navigate(path, {
+      state:
+        path === SUCCESS_PATH ? { outputFilePath: PREVIEW_OUTPUT } : undefined,
+    });
+    if (path === RENDERING_PATH) {
+      window.setTimeout(() => previewProgress(3), 300);
+    }
+  };
+
+  const changeFFmpegState = (state: string) => {
+    setFFmpegState(state);
+    setFFmpegVersion(state === FFMPEG_STATE.INSTALLED ? PREVIEW_VERSION : "");
+    setFFmpegDownloadProgress(60);
+    setFFmpegDownloadedMb(60);
+    setFFmpegTotalMb(100);
+  };
+
+  return (
+    <aside
+      class="w-full max-w-[600px] p-4 bg-base-200 flex flex-wrap gap-3"
+      aria-label="UI preview controls"
+    >
+      <div class="w-full font-bold">UI preview — simulated backend</div>
+      <label class="flex flex-col gap-1">
+        Screen
+        <select
+          class="select select-bordered select-sm"
+          value={location.pathname}
+          onChange={(event) => changeScreen(event.currentTarget.value)}
+        >
+          <option value={HOME_PATH}>Home</option>
+          <option value={SETTINGS_PATH}>Settings</option>
+          <option value={RENDERING_PATH}>Rendering</option>
+          <option value={SUCCESS_PATH}>Success</option>
+          <option value={ERROR_PATH}>Error</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        FFmpeg
+        <select
+          class="select select-bordered select-sm"
+          value={ffmpegState()}
+          onChange={(event) => changeFFmpegState(event.currentTarget.value)}
+        >
+          <option value={FFMPEG_STATE.CHECKING}>Checking</option>
+          <option value={FFMPEG_STATE.NOT_INSTALLED}>Not installed</option>
+          <option value={FFMPEG_STATE.INSTALLING}>Installing</option>
+          <option value={FFMPEG_STATE.UNINSTALLING}>Uninstalling</option>
+          <option value={FFMPEG_STATE.INSTALLED}>Installed</option>
+          <option value={FFMPEG_STATE.ERROR}>Error</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        Render outcome
+        <select
+          class="select select-bordered select-sm"
+          onChange={(event) =>
+            setRenderOutcome(
+              event.currentTarget.value === "error" ? "error" : "success",
+            )
+          }
+        >
+          <option value="success">Success</option>
+          <option value="error">Error</option>
+        </select>
+      </label>
+    </aside>
+  );
+}

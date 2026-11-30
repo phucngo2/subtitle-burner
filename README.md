@@ -13,6 +13,18 @@ Just a simple desktop application for burning (hardcoding) subtitles into video,
 ⭐ Hardcode subtitles (.ass, .srt, .vtt) into video files.
 
 ⭐ Automatic download of FFmpeg if it's missing from your system.
+## UI preview without the backend
+
+Run `npm install` and then `npm run dev:ui`, and open the URL printed by Vite
+in a browser. This explicitly enabled preview uses simulated Tauri commands,
+events, file paths, and FFmpeg; it does not render videos, install FFmpeg, or
+open files. The preview controls navigate to each screen, select FFmpeg states,
+and choose whether the simulated render succeeds or fails. File pickers prompt
+for a simulated path, so no real file is accessed. A simulated installation
+reloads the page when it completes.
+
+Use the normal `npm run tauri dev` workflow for the actual desktop backend.
+The preview controls and mocks are not enabled in normal development or builds.
 ## Feedback
 If you encounter any issues or have suggestions for improvements, please let me know by <a href="https://github.com/phucngo2/tauri-subtitle-burner/issues/new" target="_blank">create an issue</a>.
 ## See also

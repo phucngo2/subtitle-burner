@@ -6,6 +6,7 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
+    "dev:ui": "vite --mode ui",
     "build": "vite build",
     "serve": "vite preview",
     "tauri": "tauri"
