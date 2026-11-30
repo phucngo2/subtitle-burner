@@ -56,7 +56,7 @@ export const RenderForm: Component<{}> = () => {
   return (
     <form
       onSubmit={handleSubmit}
-      class="card bg-base-100 text-base-content border border-base-content/10 flex flex-col w-full gap-0.5 items-center p-8"
+      class="glass-card flex flex-col w-full gap-0.5 items-center p-8"
     >
       <form.Field
         name="inputVideo"

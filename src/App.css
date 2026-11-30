@@ -5,7 +5,9 @@
 }
 
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+  font-family:
+    Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", Avenir, Helvetica,
+    Arial, sans-serif;
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
@@ -15,11 +17,363 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
+
+  /* Glass tokens derived from the active DaisyUI theme */
+  --glass-bg: color-mix(in oklab, var(--color-base-100) 55%, transparent);
+  --glass-bg-strong: color-mix(in oklab, var(--color-base-100) 72%, transparent);
+  --glass-bg-soft: color-mix(in oklab, var(--color-base-100) 32%, transparent);
+  --glass-border: color-mix(in oklab, var(--color-base-content) 16%, transparent);
+  --glass-highlight: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--color-base-100), var(--color-base-content) 14%) 85%,
+    transparent
+  );
+  --glass-shadow: 0 10px 30px -12px
+    color-mix(in oklab, var(--color-neutral) 55%, transparent);
+  --glass-blur: blur(24px) saturate(180%);
+}
+
+html {
+  background-color: var(--color-base-200);
+  /* Static soft mesh so the color reaches every corner of the window */
+  background-image:
+    radial-gradient(
+      70% 50% at 5% 5%,
+      color-mix(in oklab, var(--color-primary) 24%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 50% at 100% 35%,
+      color-mix(in oklab, var(--color-secondary) 20%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 50% at 30% 100%,
+      color-mix(in oklab, var(--color-accent) 20%, transparent),
+      transparent 70%
+    );
+  background-attachment: fixed;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--color-base-content);
+  overflow-x: hidden;
+}
+
+/* Large soft blobs drifting behind the glass surfaces */
+body::before,
+body::after,
+#root::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.3;
+}
+
+body::before {
+  width: 32rem;
+  height: 32rem;
+  top: -10rem;
+  left: -10rem;
+  background: radial-gradient(circle, var(--color-primary), transparent 70%);
+  animation: drift-a 22s ease-in-out infinite alternate;
+}
+
+body::after {
+  width: 34rem;
+  height: 34rem;
+  right: -12rem;
+  top: 20%;
+  background: radial-gradient(circle, var(--color-secondary), transparent 70%);
+  animation: drift-b 28s ease-in-out infinite alternate;
+}
+
+#root::before {
+  width: 30rem;
+  height: 30rem;
+  left: -4rem;
+  bottom: -12rem;
+  background: radial-gradient(circle, var(--color-accent), transparent 70%);
+  animation: drift-c 25s ease-in-out infinite alternate;
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate(8rem, 6rem) scale(1.15);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate(-6rem, 8rem) scale(1.1);
+  }
+}
+@keyframes drift-c {
+  to {
+    transform: translate(10rem, -4rem) scale(1.15);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
 }
 
 .app-layout {
   width: 100%;
   max-width: 600px;
 
-  height: 100vh;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Clears the fixed floating tab bar (4.4rem tall incl. its offset) with some breathing room */
+  padding-bottom: 6.5rem;
+}
+
+.page-enter {
+  animation: page-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Unlayered so these win over DaisyUI's own layer */
+/* ---------- Surfaces ---------- */
+.glass-card {
+  position: relative;
+  background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--color-base-content) 5%, transparent),
+      transparent 60%
+    ),
+    color-mix(in oklab, var(--color-base-100) 38%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  backdrop-filter: blur(32px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-box);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+.glass-card-soft {
+  background: var(--glass-bg-soft);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-box);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+.glass-card-soft:hover {
+  background: var(--glass-bg);
+  transform: translateY(-1px);
+}
+
+.gradient-text {
+  background: linear-gradient(
+    120deg,
+    var(--color-base-content),
+    color-mix(in oklab, var(--color-primary) 45%, var(--color-base-content))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---------- Inputs ---------- */
+.input {
+  background: var(--glass-bg-soft);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-field);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+.input:hover {
+  background: var(--glass-bg);
+}
+.input:focus-within {
+  outline: none;
+  border-color: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--color-base-content) 12%, transparent),
+    inset 0 1px 0 var(--glass-highlight);
+}
+.input input {
+  outline: none;
+  background: transparent;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease,
+    filter 0.18s ease;
+}
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.btn:not(:disabled):active {
+  transform: translateY(0) scale(0.97);
+}
+.btn:not([class*="btn-"]) {
+  background: var(--glass-bg-soft);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+.btn:not([class*="btn-"]):not(:disabled):hover {
+  background: var(--glass-bg);
+}
+.btn-floating {
+  /* Opaque so it stays readable when straddling a glass card's edge */
+  background: var(--color-base-100);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.btn-floating:not(:disabled):hover {
+  background: color-mix(in oklab, var(--color-base-100), var(--color-base-content) 8%);
+}
+.btn-primary,
+.btn-secondary,
+.btn-accent,
+.btn-info,
+.btn-error,
+.btn-success {
+  box-shadow: 0 4px 12px -6px var(--btn-bg);
+}
+.btn:disabled {
+  box-shadow: none;
+  opacity: 0.55;
+}
+
+/* ---------- Misc components ---------- */
+.tabs-box {
+  --tabs-padding: 0.25rem;
+  --tab-height: 2rem;
+  padding: var(--tabs-padding);
+  background: var(--glass-bg-soft);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-field);
+  box-shadow: none;
+}
+.tabs-box .tab {
+  /* Same radius as the bar: the theme's own radius can be small, so subtracting the padding would make the tab look square */
+  border-radius: var(--radius-field);
+  transition: background 0.2s ease;
+}
+.tabs-box .tab.tab-active {
+  background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  border: 1px solid var(--glass-border);
+  box-shadow: none;
+}
+
+/* ---------- Floating tab bar ---------- */
+.floating-tabs {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  /* Same width as the app content (max 600px minus the 2rem page padding on each side) */
+  width: calc(min(100vw, 600px) - 4rem);
+  z-index: 10;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: color-mix(in oklab, var(--color-base-100) 45%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  backdrop-filter: blur(32px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-box);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+}
+.floating-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem 0.875rem;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  border: 1px solid transparent;
+  border-radius: var(--radius-box);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.floating-tab:hover {
+  color: var(--color-base-content);
+}
+.floating-tab[aria-current="page"] {
+  color: var(--color-base-content);
+  background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  border-color: var(--glass-border);
+}
+
+.chat-bubble {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  color: var(--color-base-content);
+  border-radius: var(--radius-field);
+}
+/* Hide DaisyUI's speech-bubble tail, which doesn't fit the glass style */
+.chat-bubble::before {
+  display: none;
+}
+
+.badge {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--color-base-content);
+}
+
+.progress {
+  height: 0.75rem;
+  border-radius: var(--radius-field);
+  background-color: color-mix(in oklab, var(--color-base-content) 14%, transparent);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 2px
+    color-mix(in oklab, var(--color-neutral) 25%, transparent);
+}
+
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after,
+  #root::before,
+  .page-enter {
+    animation: none;
+  }
 }

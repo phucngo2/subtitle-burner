@@ -5,16 +5,11 @@ import {
   ffmpegDownloadedMb,
   ffmpegTotalMb,
 } from "@/signals/ffmpeg-info.signal";
-import { Component, JSXElement, Match, Switch } from "solid-js";
+import { Component, Match, Switch } from "solid-js";
 
-interface Props {
-  children: JSXElement;
-}
-
-export const FFmpegMessage: Component<Props> = (props) => {
+export const FFmpegMessage: Component<{}> = () => {
   return (
-    <div class="chat chat-start w-full flex flex-row">
-      <div class="chat-image mr-3">{props.children}</div>
+    <div class="w-full flex justify-center text-center">
       <Switch fallback={<></>}>
         <Match when={ffmpegState() == FFMPEG_STATE.NOT_INSTALLED}>
           <div class="chat-bubble">

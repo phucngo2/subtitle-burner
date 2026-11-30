@@ -42,9 +42,9 @@ export const FFmpegVersion: Component<{}> = () => {
       <div class="text-sm">
         <span>FFmpeg Version</span>
       </div>
-      <div class="join">
+      <div class="flex items-center gap-2">
         {/* Input Component with Icon */}
-        <div class="join-item min-w-0 flex-1 input cursor-pointer flex items-center gap-3">
+        <div class="min-w-0 flex-1 input cursor-pointer flex items-center gap-3">
           <TagIcon />
           <input
             type="text"
@@ -58,32 +58,32 @@ export const FFmpegVersion: Component<{}> = () => {
 
         <Switch
           fallback={
-            <button class="join-item btn btn-secondary" onClick={handleInstall}>
+            <button class="btn btn-secondary" onClick={handleInstall}>
               Install
             </button>
           }
         >
           <Match when={ffmpegState() == FFMPEG_STATE.CHECKING}>
-            <button class="join-item btn btn-secondary" disabled>
+            <button class="btn btn-secondary" disabled>
               <span class="loading loading-spinner loading-md"></span>
               Checking
             </button>
           </Match>
           <Match when={ffmpegState() == FFMPEG_STATE.INSTALLING}>
-            <button class="join-item btn btn-secondary" disabled>
+            <button class="btn btn-secondary" disabled>
               <span class="loading loading-spinner loading-md"></span>
               Installing
             </button>
           </Match>
           <Match when={ffmpegState() == FFMPEG_STATE.UNINSTALLING}>
-            <button class="join-item btn btn-error" disabled>
+            <button class="btn btn-error" disabled>
               <span class="loading loading-spinner loading-md"></span>
               Uninstalling
             </button>
           </Match>
           <Match when={ffmpegState() == FFMPEG_STATE.INSTALLED}>
-            <button class="join-item btn btn-primary">Installed</button>
-            {/* <button class="join-item btn btn-error" onClick={handleUninstall}>
+            <button class="btn btn-primary">Installed</button>
+            {/* <button class="btn btn-error" onClick={handleUninstall}>
               Uninstall
             </button> */}
           </Match>

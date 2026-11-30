@@ -37,25 +37,23 @@ const Success: Component<{}> = () => {
     <div class="w-full flex flex-col items-center gap-8">
       <Header title="🔥 Result 🔥" />
       <div class="w-full flex flex-col items-center">
-        <div class="text-success flex flex-col items-center gap-4 card glass p-6 pb-12 w-full">
+        <div class="text-success flex flex-col items-center gap-4 glass-card p-8 pb-12 w-full">
           <CircleCheckBigIcon size={48} strokeWidth={2} />
-          <Header title="Success!" />
+          <Header title="Success!" plain />
         </div>
-        <div class="relative -mt-6 w-full flex justify-center px-4">
-          <div class="join join-vertical sm:join-horizontal">
-            <button class="join-item btn" onClick={handleBackToHome}>
-              <HomeIcon />
-              <span>Back to Home</span>
-            </button>
-            <button class="join-item btn btn-info" onClick={openFileLocation}>
-              <FolderOpenIcon />
-              <span>Open File Location</span>
-            </button>
-            <button class="join-item btn btn-secondary" onClick={openFile}>
-              <FileIcon />
-              <span>Open File</span>
-            </button>
-          </div>
+        <div class="relative -mt-5 flex flex-wrap justify-center gap-2">
+          <button class="btn btn-floating" onClick={handleBackToHome}>
+            <HomeIcon />
+            <span>Back to Home</span>
+          </button>
+          <button class="btn btn-info" onClick={openFileLocation}>
+            <FolderOpenIcon />
+            <span>Open File Location</span>
+          </button>
+          <button class="btn btn-secondary" onClick={openFile}>
+            <FileIcon />
+            <span>Open File</span>
+          </button>
         </div>
       </div>
     </div>

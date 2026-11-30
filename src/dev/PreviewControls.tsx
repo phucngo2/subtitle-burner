@@ -14,7 +14,11 @@ import {
   setFFmpegTotalMb,
   setFFmpegVersion,
 } from "@/signals/ffmpeg-info.signal";
+import { THEMES } from "@/config/themes.config";
+import { appTheme, setAppTheme } from "@/signals";
+import { capitalizeFirstLetter } from "@/utils";
 import { useLocation, useNavigate } from "@solidjs/router";
+import { For } from "solid-js";
 import {
   cancelPreviewRender,
   PREVIEW_OUTPUT,
@@ -79,6 +83,20 @@ export default function PreviewControls() {
           <option value={FFMPEG_STATE.UNINSTALLING}>Uninstalling</option>
           <option value={FFMPEG_STATE.INSTALLED}>Installed</option>
           <option value={FFMPEG_STATE.ERROR}>Error</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        Theme
+        <select
+          class="select select-sm"
+          value={appTheme()}
+          onChange={(event) => setAppTheme(event.currentTarget.value)}
+        >
+          <For each={THEMES}>
+            {(theme) => (
+              <option value={theme}>{capitalizeFirstLetter(theme)}</option>
+            )}
+          </For>
         </select>
       </label>
       <label class="flex flex-col gap-1">

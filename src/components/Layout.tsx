@@ -1,4 +1,5 @@
 import { Component, JSXElement, lazy } from "solid-js";
+import { FloatingTabBar } from "./FloatingTabBar";
 
 const PreviewControls =
   import.meta.env.DEV && import.meta.env.MODE === "ui"
@@ -11,9 +12,10 @@ interface Props {
 
 const Layout: Component<Props> = (props) => {
   return (
-    <div class="w-screen flex flex-col items-center">
+    <div class="w-screen h-screen flex flex-col items-center">
       <PreviewControls />
-      <div class="app-layout p-8">{props.children}</div>
+      <div class="app-layout page-enter p-8">{props.children}</div>
+      <FloatingTabBar />
     </div>
   );
 };
