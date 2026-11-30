@@ -3,10 +3,13 @@ import {
   FFMPEG_DOWNLOAD_SUCCESS_EVENT,
   FFMPEG_UNINSTALL_SUCCESS_EVENT,
   INVOKE_FFMPEG_DOWNLOAD_EVENT,
+  INVOKE_CANCEL_RENDER_EVENT,
   INVOKE_FFMPEG_VERSION_EVENT,
+  INVOKE_FILE_EXISTS_EVENT,
   INVOKE_OPEN_FILE_EVENT,
   INVOKE_RENDER_EVENT,
   INVOKE_RENDER_EVENT_WITHOUT_SUBTITLES,
+  RENDER_CANCELLED_EVENT,
   RENDER_ERROR_EVENT,
   RENDER_SUCCESS_EVENT,
   RENDERING_EVENT,
@@ -16,11 +19,16 @@ import { emitPreview } from "./tauri-event";
 export const PREVIEW_VERSION = "ffmpeg preview";
 export const PREVIEW_OUTPUT = "C:\\Preview\\output.mp4";
 export let renderOutcome: "success" | "error" = "success";
+export let outputExists = false;
 let renderTimer: number | undefined;
 
 export function cancelPreviewRender() {
   window.clearInterval(renderTimer);
   renderTimer = undefined;
+}
+
+export function setOutputExists(exists: boolean) {
+  outputExists = exists;
 }
 
 export function setRenderOutcome(outcome: "success" | "error") {
@@ -91,6 +99,13 @@ export async function invoke(command: string, args?: Record<string, unknown>) {
       }, 600);
       return;
     }
+    case INVOKE_CANCEL_RENDER_EVENT:
+      cancelPreviewRender();
+      // Simulates ffmpeg exiting and the partial file being deleted
+      window.setTimeout(() => emitPreview(RENDER_CANCELLED_EVENT, null), 1500);
+      return true;
+    case INVOKE_FILE_EXISTS_EVENT:
+      return outputExists;
     case INVOKE_OPEN_FILE_EVENT:
       window.alert(
         `UI preview: no file was opened.\n${String(args?.filePath ?? "")}`,

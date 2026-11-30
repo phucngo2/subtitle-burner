@@ -14,10 +14,11 @@
       {
         "label": "main",
         "title": "Subtitle Burner",
-        "width": 600,
-        "height": 720,
-        "maximizable": false,
-        "resizable": false
+        "width": 768,
+        "height": 1024,
+        "minWidth": 360,
+        "maximizable": true,
+        "resizable": true
       }
     ],
     "security": {

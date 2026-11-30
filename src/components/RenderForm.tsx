@@ -3,25 +3,45 @@ import {
   SUBTITLE_FILE_EXTENSIONS,
   VIDEO_FILE_EXTENSIONS,
 } from "@/config/file-extensions.config";
+import { DEV_AUTO_FILL_EVENT } from "@/config/events.config";
 import { RENDERING_PATH } from "@/config/routes.config";
+import { OverwriteDialog } from "@/components/OverwriteDialog";
+import { Toggle } from "@/components/Toggle";
+import { useInvokeFileExistsEvent } from "@/events/use-invoke-file-exists.event";
 import { useInvokeRenderEvent } from "@/events/use-invoke-render.event";
 import { ffmpegVersion } from "@/signals/ffmpeg-info.signal";
+import { overwriteOutput, setOverwriteOutput } from "@/signals/overwrite.signal";
 import { IVideoRenderRequest } from "@/types";
-import { generateVideoExtension, getFileValidator } from "@/utils";
+import {
+  generateVideoExtension,
+  generateVideoOutputPath,
+  getFileValidator,
+} from "@/utils";
 import { useNavigate } from "@solidjs/router";
 import { createForm } from "@tanstack/solid-form";
 import {
   FileTextIcon,
   PaintbrushIcon,
+  ReplaceIcon,
   RocketIcon,
   SaveIcon,
   VideoIcon,
 } from "lucide-solid";
-import { Component, JSX } from "solid-js";
+import { Component, createSignal, JSX, onCleanup, onMount } from "solid-js";
 
 export const RenderForm: Component<{}> = () => {
   const invokeRenderEvent = useInvokeRenderEvent();
+  const invokeFileExistsEvent = useInvokeFileExistsEvent();
   const navigate = useNavigate();
+
+  // Set while waiting for the user to confirm overwriting an existing output file
+  const [pendingRequest, setPendingRequest] =
+    createSignal<IVideoRenderRequest | null>(null);
+
+  const startRender = (request: IVideoRenderRequest) => {
+    invokeRenderEvent(request);
+    navigate(RENDERING_PATH);
+  };
 
   const form = createForm(() => ({
     defaultValues: {
@@ -29,9 +49,18 @@ export const RenderForm: Component<{}> = () => {
       subtitleFile: "",
       outputVideo: "",
     } as IVideoRenderRequest,
-    onSubmit: ({ value }) => {
-      invokeRenderEvent(value);
-      navigate(RENDERING_PATH);
+    onSubmit: async ({ value }) => {
+      if (!overwriteOutput()) {
+        const outputPath = generateVideoOutputPath(
+          value.inputVideo,
+          value.outputVideo,
+        );
+        if (await invokeFileExistsEvent(outputPath)) {
+          setPendingRequest({ ...value });
+          return;
+        }
+      }
+      startRender(value);
     },
   }));
 
@@ -41,10 +70,36 @@ export const RenderForm: Component<{}> = () => {
     form.reset();
   };
 
+  if (import.meta.env.DEV) {
+    const handleAutoFill = (event: Event) => {
+      const values = (event as CustomEvent<IVideoRenderRequest>).detail;
+      (Object.keys(values) as (keyof IVideoRenderRequest)[]).forEach((key) =>
+        form.setFieldValue(key, values[key]),
+      );
+    };
+    onMount(() => window.addEventListener(DEV_AUTO_FILL_EVENT, handleAutoFill));
+    onCleanup(() =>
+      window.removeEventListener(DEV_AUTO_FILL_EVENT, handleAutoFill),
+    );
+  }
+
   const handleSubmit: JSX.EventHandler<HTMLFormElement, SubmitEvent> = (e) => {
     e.preventDefault();
     e.stopPropagation();
     void form.handleSubmit();
+  };
+
+  const pendingOutputPath = () => {
+    const request = pendingRequest();
+    return request
+      ? generateVideoOutputPath(request.inputVideo, request.outputVideo)
+      : "";
+  };
+
+  const handleConfirmOverwrite = () => {
+    const request = pendingRequest();
+    setPendingRequest(null);
+    if (request) startRender(request);
   };
 
   const extension = () => {
@@ -100,9 +155,17 @@ export const RenderForm: Component<{}> = () => {
             Icon={<SaveIcon />}
             badge={extension()}
             placeholder="Enter output file name (Optional)"
+            helper={`If left empty, the output file will be "[Input Filename]_muxed.[Input File Extension]"`}
           />
         )}
       </form.Field>
+      <Toggle
+        label="Overwrite existing file"
+        hint="Skip the confirmation when the output file already exists"
+        Icon={<ReplaceIcon size={20} />}
+        checked={overwriteOutput()}
+        onChange={setOverwriteOutput}
+      />
       <div class="w-full flex flex-row items-center justify-center gap-4 mt-3.5">
         <Button
           type="button"
@@ -123,6 +186,12 @@ export const RenderForm: Component<{}> = () => {
           Submit
         </Button>
       </div>
+      <OverwriteDialog
+        open={pendingRequest() !== null}
+        filePath={pendingOutputPath()}
+        onConfirm={handleConfirmOverwrite}
+        onCancel={() => setPendingRequest(null)}
+      />
     </form>
   );
 };

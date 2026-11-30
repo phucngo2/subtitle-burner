@@ -4,6 +4,7 @@ import {
   RENDERING_PATH,
   SETTINGS_PATH,
   SUCCESS_PATH,
+  THEME_PATH,
 } from "@/config/routes.config";
 import {
   FFMPEG_STATE,
@@ -14,18 +15,28 @@ import {
   setFFmpegTotalMb,
   setFFmpegVersion,
 } from "@/signals/ffmpeg-info.signal";
+import { DEV_AUTO_FILL_EVENT } from "@/config/events.config";
 import { THEMES } from "@/config/themes.config";
+import { IVideoRenderRequest } from "@/types";
 import { appTheme, setAppTheme } from "@/signals";
 import { capitalizeFirstLetter } from "@/utils";
 import { useLocation, useNavigate } from "@solidjs/router";
+import { WandSparklesIcon } from "lucide-solid";
 import { For } from "solid-js";
 import {
   cancelPreviewRender,
   PREVIEW_OUTPUT,
   PREVIEW_VERSION,
   previewProgress,
+  setOutputExists,
   setRenderOutcome,
 } from "./tauri-core";
+
+const AUTO_FILL_VALUES: IVideoRenderRequest = {
+  inputVideo: "C:\\Preview\\video.mp4",
+  subtitleFile: "C:\\Preview\\subtitles.srt",
+  outputVideo: "demo_output",
+};
 
 export default function PreviewControls() {
   const navigate = useNavigate();
@@ -52,7 +63,7 @@ export default function PreviewControls() {
 
   return (
     <aside
-      class="w-full max-w-[600px] p-4 bg-base-200 flex flex-wrap gap-3"
+      class="w-full p-4 bg-base-200 flex flex-wrap gap-3"
       aria-label="UI preview controls"
     >
       <div class="w-full font-bold">UI preview — simulated backend</div>
@@ -64,6 +75,7 @@ export default function PreviewControls() {
           onChange={(event) => changeScreen(event.currentTarget.value)}
         >
           <option value={HOME_PATH}>Home</option>
+          <option value={THEME_PATH}>Theme</option>
           <option value={SETTINGS_PATH}>Settings</option>
           <option value={RENDERING_PATH}>Rendering</option>
           <option value={SUCCESS_PATH}>Success</option>
@@ -113,6 +125,36 @@ export default function PreviewControls() {
           <option value="error">Error</option>
         </select>
       </label>
+      <label class="flex flex-col gap-1">
+        Output file
+        <select
+          class="select select-sm"
+          onChange={(event) =>
+            setOutputExists(event.currentTarget.value === "exists")
+          }
+        >
+          <option value="new">Does not exist</option>
+          <option value="exists">Already exists</option>
+        </select>
+      </label>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline btn-warning self-end"
+        disabled={location.pathname !== HOME_PATH}
+        title={
+          location.pathname === HOME_PATH
+            ? undefined
+            : "Switch to the Home screen to auto fill the form"
+        }
+        onClick={() =>
+          window.dispatchEvent(
+            new CustomEvent(DEV_AUTO_FILL_EVENT, { detail: AUTO_FILL_VALUES }),
+          )
+        }
+      >
+        <WandSparklesIcon size={14} />
+        Auto fill form
+      </button>
     </aside>
   );
 }
