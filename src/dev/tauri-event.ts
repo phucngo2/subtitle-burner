@@ -9,7 +9,7 @@ export async function listen<T>(
   const callbacks = listeners.get(event) ?? new Set();
   listeners.set(event, callbacks);
   const callback = (payload: unknown) =>
-    handler({ event, id: 0, windowLabel: "main", payload: payload as T });
+    handler({ event, id: 0, payload: payload as T });
   callbacks.add(callback);
   return () => {
     callbacks.delete(callback);

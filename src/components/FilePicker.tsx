@@ -1,5 +1,5 @@
 import { AnyFieldApi } from "@tanstack/solid-form";
-import { open } from "@tauri-apps/api/dialog";
+import { open } from "@tauri-apps/plugin-dialog";
 import { XIcon } from "lucide-solid";
 import { Component, JSXElement, Show } from "solid-js";
 

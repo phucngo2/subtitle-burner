@@ -14,13 +14,13 @@ export default defineConfig(({ command, mode }) => ({
     alias:
       command === "serve" && mode === "ui"
         ? [
-            {
-              find: /^@tauri-apps\/api$/,
-              replacement: previewModule("core"),
-            },
-            ...["event", "dialog", "app", "shell"].map((module) => ({
+            ...["core", "event", "app"].map((module) => ({
               find: `@tauri-apps/api/${module}`,
               replacement: previewModule(module),
+            })),
+            ...["dialog", "opener"].map((module) => ({
+              find: `@tauri-apps/plugin-${module}`,
+              replacement: previewModule(`plugin-${module}`),
             })),
           ]
         : [],

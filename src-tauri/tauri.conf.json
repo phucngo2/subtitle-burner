@@ -1,25 +1,15 @@
 {
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Subtitle Burner",
+  "version": "1.3.0",
+  "identifier": "com.hoshiyomi.subtitle-burner",
   "build": {
     "beforeDevCommand": "npm run dev",
     "beforeBuildCommand": "npm run build",
-    "devPath": "http://localhost:1420",
-    "distDir": "../dist"
+    "devUrl": "http://localhost:1420",
+    "frontendDist": "../dist"
   },
-  "package": {
-    "productName": "Subtitle Burner",
-    "version": "1.3.0"
-  },
-  "tauri": {
-    "allowlist": {
-      "all": false,
-      "shell": {
-        "all": false,
-        "open": "^[^<>\"|?*\t\n!]+$"
-      },
-      "dialog": {
-        "open": true
-      }
-    },
+  "app": {
     "windows": [
       {
         "label": "main",
@@ -32,18 +22,33 @@
     ],
     "security": {
       "csp": null
-    },
-    "bundle": {
-      "active": true,
-      "targets": "all",
-      "identifier": "com.hoshiyomi.subtitle-burner",
-      "icon": [
-        "icons/32x32.png",
-        "icons/128x128.png",
-        "icons/128x128@2x.png",
-        "icons/icon.icns",
-        "icons/icon.ico"
-      ]
     }
+  },
+  "plugins": {
+    "opener": {
+      "requireLiteralLeadingDot": false
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "linux": {
+      "deb": {
+        "depends": ["xdg-desktop-portal", "xdg-desktop-portal-gtk", "zenity"]
+      },
+      "rpm": {
+        "depends": ["xdg-desktop-portal", "xdg-desktop-portal-gtk", "zenity"]
+      },
+      "pacman": {
+        "depends": ["xdg-desktop-portal", "xdg-desktop-portal-gtk", "zenity"]
+      }
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
   }
 }

@@ -7,7 +7,7 @@ use std::fs::File;
 use std::io::{Read, Write};
 use std::path::Path;
 use serde::Serialize;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter};
 
 use crate::models::{render_info::RenderInfo, render_progress::RenderProgress};
 use crate::utils::consts;
@@ -371,4 +371,3 @@ pub fn uninstall_ffmpeg(app_handle: AppHandle) {
         }
     });
 }
-

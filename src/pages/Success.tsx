@@ -3,7 +3,7 @@ import { HOME_PATH } from "@/config/routes.config";
 import { ISuccessState } from "@/types";
 import { getFolderPath } from "@/utils";
 import { useLocation, useNavigate } from "@solidjs/router";
-import { open } from "@tauri-apps/api/shell";
+import { openPath } from "@tauri-apps/plugin-opener";
 import {
   CheckIcon,
   CircleCheckBigIcon,
@@ -22,16 +22,27 @@ const Success: Component<{}> = () => {
 
   const { state } = useLocation<ISuccessState>();
   const outputFilePath = state?.outputFilePath;
+  const [openError, setOpenError] = createSignal("");
+
+  const openOutputPath = async (path: string) => {
+    setOpenError("");
+    try {
+      await openPath(path);
+    } catch (error) {
+      console.error("Failed to open output path:", error);
+      setOpenError("Could not open the file or its location.");
+    }
+  };
 
   const openFileLocation = () => {
     if (outputFilePath) {
-      open(getFolderPath(outputFilePath));
+      void openOutputPath(getFolderPath(outputFilePath));
     }
   };
 
   const openFile = () => {
     if (outputFilePath) {
-      open(outputFilePath);
+      void openOutputPath(outputFilePath);
     }
   };
 
@@ -108,6 +119,9 @@ const Success: Component<{}> = () => {
             <span>Open File</span>
           </button>
         </div>
+        <Show when={openError()}>
+          <p class="text-error mt-4" role="alert">{openError()}</p>
+        </Show>
       </div>
     </div>
   );
