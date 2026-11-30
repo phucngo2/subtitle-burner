@@ -13,7 +13,7 @@ interface Props {
 const Layout: Component<Props> = (props) => {
   return (
     <FloatingDockProvider>
-      <div class="w-screen h-screen flex flex-col items-center">
+      <div class="w-dvw h-dvh min-w-[360px] flex flex-col items-center">
         <PreviewControls />
         <div class="app-layout page-enter p-8">{props.children}</div>
         <FloatingDock />

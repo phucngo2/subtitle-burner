@@ -40,8 +40,8 @@ export const PathChip: Component<Props> = (props) => {
   };
 
   return (
-    <div class={`path-chip ${props.class ?? ""}`}>
-      <span class="path-chip-text" title={props.path}>
+    <div class={`path-chip ${props.class ?? ""}`} title={props.path}>
+      <span class="path-chip-text">
         <bdi>{props.path}</bdi>
       </span>
       <button

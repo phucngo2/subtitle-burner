@@ -157,22 +157,6 @@ body::after {
     inset 0 1px 0 var(--glass-highlight);
 }
 
-.glass-card-soft {
-  background: var(--glass-bg-soft);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-box);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
-  transition:
-    transform 0.2s ease,
-    background 0.2s ease;
-}
-.glass-card-soft:hover {
-  background: var(--glass-bg);
-  transform: translateY(-1px);
-}
-
 .gradient-text {
   background: linear-gradient(
     120deg,
@@ -266,7 +250,7 @@ body::after {
   bottom: 1rem;
   transform: translateX(-50%);
   /* Same width as the app content (max 600px minus the 2rem page padding on each side) */
-  width: calc(min(100vw, 600px) - 4rem);
+  width: calc(min(100vw, 768px) - 6rem);
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -523,6 +507,7 @@ body::after {
   border-radius: var(--radius-field);
 }
 .path-chip-text {
+  flex: 1 1 auto;
   min-width: 0;
   /* Keep the filename visible by truncating the start of long paths */
   direction: rtl;

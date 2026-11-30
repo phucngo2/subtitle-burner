@@ -1,7 +1,7 @@
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PathChip } from "@/components/PathChip";
 import { useOpenOutputPath } from "@/hooks";
-import { FileIcon, FolderOpenIcon, TriangleAlertIcon } from "lucide-solid";
+import { FileIcon, FolderSearch, TriangleAlertIcon } from "lucide-solid";
 import { Component, createMemo, Show } from "solid-js";
 
 interface Props {
@@ -16,9 +16,8 @@ export const OverwriteDialog: Component<Props> = (props) => {
   // path so the content doesn't collapse during the closing transition.
   const displayPath = createMemo<string>((prev) => props.filePath || prev, "");
 
-  const { error, clearError, openFile, openFileLocation } = useOpenOutputPath(
-    displayPath,
-  );
+  const { error, clearError, openFile, openFileLocation } =
+    useOpenOutputPath(displayPath);
 
   return (
     <ConfirmDialog
@@ -33,23 +32,27 @@ export const OverwriteDialog: Component<Props> = (props) => {
       onConfirm={props.onConfirm}
       onCancel={props.onCancel}
     >
-      <PathChip path={displayPath()} class="self-start" />
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-2 sm:flex-nowrap">
+        <div class="w-full min-w-0 sm:flex-1">
+          <PathChip path={displayPath()} class="w-full" />
+        </div>
+
         <button
           type="button"
-          class="btn btn-sm btn-info"
+          class="btn btn-sm btn-info min-w-0 flex-1 sm:flex-none"
           onClick={openFileLocation}
         >
-          <FolderOpenIcon size={16} />
-          <span>Open File Location</span>
+          <FolderSearch size={16} class="shrink-0" />
+          <span class="truncate">File Location</span>
         </button>
+
         <button
           type="button"
-          class="btn btn-sm btn-secondary"
+          class="btn btn-sm btn-secondary min-w-0 flex-1 sm:flex-none"
           onClick={openFile}
         >
-          <FileIcon size={16} />
-          <span>Open File</span>
+          <FileIcon size={16} class="shrink-0" />
+          <span class="truncate">Open File</span>
         </button>
       </div>
       <Show when={error()}>

@@ -1,3 +1,5 @@
+// Dev only: asks the home form to fill itself (sent by the UI preview bar)
+export const DEV_AUTO_FILL_EVENT = "dev-auto-fill";
 // Invoke
 export const INVOKE_RENDER_EVENT = "render";
 export const INVOKE_RENDER_EVENT_WITHOUT_SUBTITLES = "render_without_subtitles";

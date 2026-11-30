@@ -15,10 +15,13 @@ import {
   setFFmpegTotalMb,
   setFFmpegVersion,
 } from "@/signals/ffmpeg-info.signal";
+import { DEV_AUTO_FILL_EVENT } from "@/config/events.config";
 import { THEMES } from "@/config/themes.config";
+import { IVideoRenderRequest } from "@/types";
 import { appTheme, setAppTheme } from "@/signals";
 import { capitalizeFirstLetter } from "@/utils";
 import { useLocation, useNavigate } from "@solidjs/router";
+import { WandSparklesIcon } from "lucide-solid";
 import { For } from "solid-js";
 import {
   cancelPreviewRender,
@@ -28,6 +31,12 @@ import {
   setOutputExists,
   setRenderOutcome,
 } from "./tauri-core";
+
+const AUTO_FILL_VALUES: IVideoRenderRequest = {
+  inputVideo: "C:\\Preview\\video.mp4",
+  subtitleFile: "C:\\Preview\\subtitles.srt",
+  outputVideo: "demo_output",
+};
 
 export default function PreviewControls() {
   const navigate = useNavigate();
@@ -54,7 +63,7 @@ export default function PreviewControls() {
 
   return (
     <aside
-      class="w-full max-w-[768px] p-4 bg-base-200 flex flex-wrap gap-3"
+      class="w-full p-4 bg-base-200 flex flex-wrap gap-3"
       aria-label="UI preview controls"
     >
       <div class="w-full font-bold">UI preview — simulated backend</div>
@@ -128,6 +137,24 @@ export default function PreviewControls() {
           <option value="exists">Already exists</option>
         </select>
       </label>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline btn-warning self-end"
+        disabled={location.pathname !== HOME_PATH}
+        title={
+          location.pathname === HOME_PATH
+            ? undefined
+            : "Switch to the Home screen to auto fill the form"
+        }
+        onClick={() =>
+          window.dispatchEvent(
+            new CustomEvent(DEV_AUTO_FILL_EVENT, { detail: AUTO_FILL_VALUES }),
+          )
+        }
+      >
+        <WandSparklesIcon size={14} />
+        Auto fill form
+      </button>
     </aside>
   );
 }

@@ -77,3 +77,24 @@ export function humanFileSize(bytes: number, si = false, dp = 1) {
 export function capitalizeFirstLetter(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
+
+/** Formats seconds as mm:ss, or h:mm:ss when an hour or more. */
+export const formatDuration = (totalSeconds: number) => {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+  const secs = String(seconds % 60).padStart(2, "0");
+  return hours > 0 ? `${hours}:${minutes}:${secs}` : `${minutes}:${secs}`;
+};
+
+/** Parses ffmpeg's HH:MM:SS.xx timestamp into seconds, or undefined when it isn't one. */
+export const parseFfmpegTime = (time: string) => {
+  const parts = time.trim().split(":");
+  if (parts.length !== 3) return undefined;
+  const [hours, minutes, seconds] = parts.map(Number);
+  if ([hours, minutes, seconds].some(Number.isNaN)) return undefined;
+  return hours * 3600 + minutes * 60 + seconds;
+};
+
+export const formatBitrate = (kbps: number) =>
+  kbps >= 1000 ? `${(kbps / 1000).toFixed(1)} Mbps` : `${Math.round(kbps)} kbps`;

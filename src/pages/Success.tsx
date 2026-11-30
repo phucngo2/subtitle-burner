@@ -7,7 +7,7 @@ import { useLocation, useNavigate } from "@solidjs/router";
 import {
   CircleCheckBigIcon,
   FileIcon,
-  FolderOpenIcon,
+  FolderSearch,
   HomeIcon,
 } from "lucide-solid";
 import { Component, Show } from "solid-js";
@@ -43,7 +43,7 @@ const Success: Component<{}> = () => {
             <span>Back to Home</span>
           </button>
           <button class="btn btn-info" onClick={openFileLocation}>
-            <FolderOpenIcon />
+            <FolderSearch />
             <span>Open File Location</span>
           </button>
           <button class="btn btn-secondary" onClick={openFile}>

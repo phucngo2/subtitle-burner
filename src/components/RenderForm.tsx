@@ -3,6 +3,7 @@ import {
   SUBTITLE_FILE_EXTENSIONS,
   VIDEO_FILE_EXTENSIONS,
 } from "@/config/file-extensions.config";
+import { DEV_AUTO_FILL_EVENT } from "@/config/events.config";
 import { RENDERING_PATH } from "@/config/routes.config";
 import { OverwriteDialog } from "@/components/OverwriteDialog";
 import { Toggle } from "@/components/Toggle";
@@ -26,7 +27,7 @@ import {
   SaveIcon,
   VideoIcon,
 } from "lucide-solid";
-import { Component, createSignal, JSX } from "solid-js";
+import { Component, createSignal, JSX, onCleanup, onMount } from "solid-js";
 
 export const RenderForm: Component<{}> = () => {
   const invokeRenderEvent = useInvokeRenderEvent();
@@ -68,6 +69,19 @@ export const RenderForm: Component<{}> = () => {
   const handleClearAll = () => {
     form.reset();
   };
+
+  if (import.meta.env.DEV) {
+    const handleAutoFill = (event: Event) => {
+      const values = (event as CustomEvent<IVideoRenderRequest>).detail;
+      (Object.keys(values) as (keyof IVideoRenderRequest)[]).forEach((key) =>
+        form.setFieldValue(key, values[key]),
+      );
+    };
+    onMount(() => window.addEventListener(DEV_AUTO_FILL_EVENT, handleAutoFill));
+    onCleanup(() =>
+      window.removeEventListener(DEV_AUTO_FILL_EVENT, handleAutoFill),
+    );
+  }
 
   const handleSubmit: JSX.EventHandler<HTMLFormElement, SubmitEvent> = (e) => {
     e.preventDefault();
