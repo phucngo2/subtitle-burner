@@ -22,9 +22,8 @@
     "noFallthroughCasesInSwitch": true,
 
     /* Import settings */
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src"],

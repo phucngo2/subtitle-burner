@@ -23,19 +23,19 @@ export const RenderForm: Component<{}> = () => {
   const invokeRenderEvent = useInvokeRenderEvent();
   const navigate = useNavigate();
 
-  const form = createForm<IVideoRenderRequest>(() => ({
+  const form = createForm(() => ({
     defaultValues: {
       inputVideo: "",
       subtitleFile: "",
       outputVideo: "",
-    },
-    onSubmit: async ({ value }) => {
+    } as IVideoRenderRequest,
+    onSubmit: ({ value }) => {
       invokeRenderEvent(value);
       navigate(RENDERING_PATH);
     },
   }));
 
-  const inputVideo = form.useStore((state) => state.values.inputVideo);
+  const inputVideo = form.useSelector((state) => state.values.inputVideo);
 
   const handleClearAll = () => {
     form.reset();
@@ -44,7 +44,7 @@ export const RenderForm: Component<{}> = () => {
   const handleSubmit: JSX.EventHandler<HTMLFormElement, SubmitEvent> = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    form.handleSubmit();
+    void form.handleSubmit();
   };
 
   const extension = () => {

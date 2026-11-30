@@ -1,10 +1,9 @@
-import { IVideoRenderRequest } from "@/types";
-import { FieldApi } from "@tanstack/solid-form";
+import { AnyFieldApi } from "@tanstack/solid-form";
 import { Component, JSXElement, Show } from "solid-js";
 
 interface Props {
   label: string;
-  field: () => FieldApi<IVideoRenderRequest, any>;
+  field: () => AnyFieldApi;
   allowedExtensions?: string[];
   required?: boolean;
   Icon?: JSXElement;
@@ -48,10 +47,15 @@ export const Input: Component<Props> = (props) => {
       </div>
 
       {/* Bottom Label - Validation message */}
-      <Show when={props.field().state.meta.touchedErrors}>
+      <Show
+        when={
+          props.field().state.meta.isTouched &&
+          props.field().state.meta.errors.length
+        }
+      >
         <div class="label">
           <span class="label-text-alt text-red-500">
-            {props.field().state.meta.touchedErrors}
+            {props.field().state.meta.errors.join(", ")}
           </span>
         </div>
       </Show>

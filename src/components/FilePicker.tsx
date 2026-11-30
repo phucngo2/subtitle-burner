@@ -1,11 +1,10 @@
-import { IVideoRenderRequest } from "@/types";
-import { FieldApi } from "@tanstack/solid-form";
+import { AnyFieldApi } from "@tanstack/solid-form";
 import { open } from "@tauri-apps/api/dialog";
 import { Component, JSXElement, Show } from "solid-js";
 
 interface Props {
   label: string;
-  field: () => FieldApi<IVideoRenderRequest, any>;
+  field: () => AnyFieldApi;
   allowedExtensions?: string[];
   required?: boolean;
   Icon?: JSXElement;
@@ -53,7 +52,7 @@ export const FilePicker: Component<Props> = (props) => {
           value={props.field().state.value}
           onClick={(e) => {
             e.preventDefault();
-            handleOpenDialog();
+            void handleOpenDialog();
           }}
           readonly
           placeholder="No file choosen"
@@ -62,10 +61,15 @@ export const FilePicker: Component<Props> = (props) => {
       </div>
 
       {/* Bottom Label - Validation message */}
-      <Show when={props.field().state.meta.touchedErrors}>
+      <Show
+        when={
+          props.field().state.meta.isTouched &&
+          props.field().state.meta.errors.length
+        }
+      >
         <div class="label">
           <span class="label-text-alt text-red-500">
-            {props.field().state.meta.touchedErrors}
+            {props.field().state.meta.errors.join(", ")}
           </span>
         </div>
       </Show>
