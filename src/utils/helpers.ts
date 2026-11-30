@@ -7,7 +7,7 @@ export const formatSubtitleFilePath = (subtitleFilePath?: string | null) => {
 export const generateVideoExtension = (videoInputPath?: string | null) =>
   videoInputPath ? videoInputPath.split(".").pop() || "" : "";
 
-const splitFilePath = (filePath: string) => {
+export const splitFilePath = (filePath: string) => {
   const lastSeparator = Math.max(
     filePath.lastIndexOf("\\"),
     filePath.lastIndexOf("/"),
@@ -35,11 +35,8 @@ export const generateVideoOutputPath = (
   return `${folder}${outputName}${extension ? `.${extension}` : ""}`;
 };
 
-export const getFolderPath = (filePath: string) => {
-  let folderPathArr = filePath.split("\\");
-  folderPathArr.pop();
-  return folderPathArr.join("\\");
-};
+export const getFolderPath = (filePath: string) =>
+  splitFilePath(filePath).folder.replace(/[\\/]$/, "");
 
 /**
  * Format bytes as human-readable text.

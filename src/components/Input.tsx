@@ -1,4 +1,5 @@
 import { AnyFieldApi } from "@tanstack/solid-form";
+import { XIcon } from "lucide-solid";
 import { Component, createUniqueId, JSXElement, Show } from "solid-js";
 
 interface Props {
@@ -14,6 +15,12 @@ interface Props {
 
 export const Input: Component<Props> = (props) => {
   const helperId = createUniqueId();
+  let inputRef!: HTMLInputElement;
+
+  const handleClear = () => {
+    props.field().handleChange("");
+    inputRef.focus();
+  };
 
   return (
     <label class="w-full flex flex-col gap-2 py-2">
@@ -36,6 +43,7 @@ export const Input: Component<Props> = (props) => {
       <div class="input w-full flex items-center gap-3">
         <span class="shrink-0">{props.Icon}</span>
         <input
+          ref={inputRef}
           type="text"
           class="min-w-0 grow"
           value={props.field().state.value}
@@ -46,6 +54,16 @@ export const Input: Component<Props> = (props) => {
           onInput={(e) => props.field().handleChange(e.currentTarget.value)}
           onBlur={() => props.field().handleBlur()}
         />
+        <Show when={props.field().state.value}>
+          <button
+            type="button"
+            class="input-clear"
+            aria-label={`Clear ${props.label}`}
+            onClick={handleClear}
+          >
+            <XIcon size={16} />
+          </button>
+        </Show>
         <Show when={props.badge}>
           <span class="badge badge-neutral">{props.badge}</span>
         </Show>

@@ -1,5 +1,7 @@
-import { TriangleAlertIcon } from "lucide-solid";
-import { Component, createEffect } from "solid-js";
+import { PathChip } from "@/components/PathChip";
+import { useOpenOutputPath } from "@/hooks";
+import { FileIcon, FolderOpenIcon, TriangleAlertIcon } from "lucide-solid";
+import { Component, createEffect, createMemo, Show } from "solid-js";
 
 interface Props {
   open: boolean;
@@ -11,8 +13,17 @@ interface Props {
 export const OverwriteDialog: Component<Props> = (props) => {
   let dialogRef!: HTMLDialogElement;
 
+  // The parent clears filePath as soon as the dialog starts closing; keep showing the last
+  // path so the content doesn't collapse during the closing transition.
+  const displayPath = createMemo<string>((prev) => props.filePath || prev, "");
+
+  const { error, clearError, openFile, openFileLocation } = useOpenOutputPath(
+    displayPath,
+  );
+
   createEffect(() => {
     if (props.open && !dialogRef.open) {
+      clearError();
       dialogRef.showModal();
     } else if (!props.open && dialogRef.open) {
       dialogRef.close();
@@ -40,11 +51,30 @@ export const OverwriteDialog: Component<Props> = (props) => {
         <p class="text-sm">
           The output file below already exists. Do you want to overwrite it?
         </p>
-        <div class="path-chip self-start">
-          <span class="path-chip-text pr-2" title={props.filePath}>
-            <bdi>{props.filePath}</bdi>
-          </span>
+        <PathChip path={displayPath()} class="self-start" />
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="btn btn-sm btn-info"
+            onClick={openFileLocation}
+          >
+            <FolderOpenIcon size={16} />
+            <span>Open File Location</span>
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm btn-secondary"
+            onClick={openFile}
+          >
+            <FileIcon size={16} />
+            <span>Open File</span>
+          </button>
         </div>
+        <Show when={error()}>
+          <p class="text-error text-sm" role="alert">
+            {error()}
+          </p>
+        </Show>
         <div class="modal-action mt-0">
           <button type="button" class="btn" autofocus onClick={props.onCancel}>
             Cancel
