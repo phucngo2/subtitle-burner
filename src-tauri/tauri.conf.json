@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Subtitle Burner",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "identifier": "com.hoshiyomi.subtitle-burner",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -15,7 +15,7 @@
         "label": "main",
         "title": "Subtitle Burner",
         "width": 768,
-        "height": 1024,
+        "height": 720,
         "minWidth": 360,
         "maximizable": true,
         "resizable": true
