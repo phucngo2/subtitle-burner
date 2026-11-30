@@ -32,6 +32,17 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "linux": {
+      "deb": {
+        "depends": ["xdg-desktop-portal", "xdg-desktop-portal-gtk", "zenity"]
+      },
+      "rpm": {
+        "depends": ["xdg-desktop-portal", "xdg-desktop-portal-gtk", "zenity"]
+      },
+      "pacman": {
+        "depends": ["xdg-desktop-portal", "xdg-desktop-portal-gtk", "zenity"]
+      }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
