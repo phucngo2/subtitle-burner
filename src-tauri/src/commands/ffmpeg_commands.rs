@@ -1,4 +1,5 @@
 use ffmpeg_sidecar::command::FfmpegCommand;
+use ffmpeg_sidecar::event::FfmpegEvent;
 use ffmpeg_sidecar::download::{auto_download_with_progress, FfmpegDownloadProgressEvent};
 use ffmpeg_sidecar::version::ffmpeg_version;
 use std::thread;
@@ -6,9 +7,12 @@ use std::fs::File;
 use std::io::{Read, Write};
 use std::path::Path;
 use serde::Serialize;
-use tauri::{AppHandle, Manager};
+use std::sync::atomic::Ordering;
+use tauri::{AppHandle, Emitter, Manager, State};
 
-use crate::models::{render_info::RenderInfo, render_progress::RenderProgress};
+use crate::models::{
+    render_info::RenderInfo, render_progress::RenderProgress, render_state::RenderState,
+};
 use crate::utils::consts;
 
 #[derive(Serialize, Clone)]
@@ -18,32 +22,63 @@ struct DownloadProgress {
     total_mb: f64,
 }
 
-#[tauri::command]
-pub fn render(render_info: RenderInfo, app_handle: AppHandle) {
+fn emit_render_failure(app_handle: &AppHandle) {
+    app_handle
+        .emit_to(
+            consts::MAIN_WINDOW,
+            consts::RENDERING_ERROR_EVENT,
+            "Render Failed!",
+        )
+        .unwrap_or_else(|err| {
+            eprintln!("Failed to emit render failure event: {}", err);
+        });
+}
+
+fn run_render(app_handle: AppHandle, args: Vec<String>, output_video: String) {
     thread::spawn(move || {
-        let result: Result<(), std::io::Error> = FfmpegCommand::new()
-            .args([
-                "-y",
-                "-i",
-                &render_info.input_video,
-                "-vf",
-                &format!("subtitles='{}'", &render_info.subtitles_file),
-                &render_info.output_video,
-            ])
-            .spawn()
-            .unwrap()
-            .iter()
-            .unwrap()
-            .filter_progress()
-            .map(|progress: ffmpeg_sidecar::event::FfmpegProgress| {
-                RenderProgress::new(
+        let state = app_handle.state::<RenderState>();
+        let mut total_secs: f64 = 0.0;
+
+        let mut child = match FfmpegCommand::new().args(&args).spawn() {
+            Ok(child) => child,
+            Err(err) => {
+                eprintln!("Failed to start ffmpeg: {}", err);
+                emit_render_failure(&app_handle);
+                return;
+            }
+        };
+        let events = match child.iter() {
+            Ok(events) => events,
+            Err(err) => {
+                eprintln!("Failed to read ffmpeg output: {}", err);
+                let _ = child.kill();
+                emit_render_failure(&app_handle);
+                return;
+            }
+        };
+
+        // Share the process so `cancel_render` can kill it while the events are consumed
+        *state.child.lock().unwrap() = Some(child);
+
+        let result: Result<(), std::io::Error> = events
+            .filter_map(|event| match event {
+                FfmpegEvent::ParsedDuration(duration) => {
+                    // Only the first input's duration is used for the percentage
+                    if total_secs == 0.0 {
+                        total_secs = duration.duration;
+                    }
+                    None
+                }
+                FfmpegEvent::Progress(progress) => Some(RenderProgress::new(
                     progress.bitrate_kbps,
                     progress.fps,
                     progress.frame,
                     progress.size_kb,
                     progress.speed,
                     progress.time,
-                )
+                    total_secs,
+                )),
+                _ => None,
             })
             .try_for_each(|progress: RenderProgress| {
                 app_handle
@@ -55,26 +90,40 @@ pub fn render(render_info: RenderInfo, app_handle: AppHandle) {
                     })
             });
 
-        // Handle errors from rendering or event emission
+        // Take the process out first so the lock is not held while waiting for it
+        let finished_child = state.child.lock().unwrap().take();
+        if let Some(mut child) = finished_child {
+            if result.is_err() {
+                let _ = child.kill();
+            }
+            let _ = child.wait();
+        }
+
+        if state.cancelled.swap(false, Ordering::SeqCst) {
+            // The process has exited, so the partial output is no longer locked
+            if let Err(err) = std::fs::remove_file(&output_video) {
+                if err.kind() != std::io::ErrorKind::NotFound {
+                    eprintln!("Failed to delete the cancelled render output: {}", err);
+                }
+            }
+            // Lets the UI know the cancellation (including the cleanup) is complete
+            app_handle
+                .emit_to(consts::MAIN_WINDOW, consts::RENDER_CANCELLED_EVENT, ())
+                .unwrap_or_else(|err| {
+                    eprintln!("Failed to emit render cancelled event: {}", err);
+                });
+            return;
+        }
+
         if let Err(err) = result {
             eprintln!("Error during rendering: {}", err);
-            // Emit a failure event to the frontend
-            app_handle
-                .emit_to(
-                    consts::MAIN_WINDOW,
-                    consts::RENDERING_ERROR_EVENT,
-                    "Render Failed!",
-                )
-                .unwrap_or_else(|err| {
-                    eprintln!("Failed to emit render failure event: {}", err);
-                });
+            emit_render_failure(&app_handle);
         } else {
-            // Emit a success event to the frontend
             app_handle
                 .emit_to(
                     consts::MAIN_WINDOW,
                     consts::RENDER_SUCCESS_EVENT,
-                    render_info.output_video,
+                    output_video,
                 )
                 .unwrap_or_else(|err| {
                     eprintln!("Failed to emit render success event: {}", err);
@@ -84,66 +133,45 @@ pub fn render(render_info: RenderInfo, app_handle: AppHandle) {
 }
 
 #[tauri::command]
-pub fn render_without_subtitles(render_info: RenderInfo, app_handle: AppHandle) {
-    thread::spawn(move || {
-        let result: Result<(), std::io::Error> = FfmpegCommand::new()
-            .args([
-                "-y",
-                "-i",
-                &render_info.input_video,
-                &render_info.output_video,
-            ])
-            .spawn()
-            .unwrap()
-            .iter()
-            .unwrap()
-            .filter_progress()
-            .map(|progress: ffmpeg_sidecar::event::FfmpegProgress| {
-                RenderProgress::new(
-                    progress.bitrate_kbps,
-                    progress.fps,
-                    progress.frame,
-                    progress.size_kb,
-                    progress.speed,
-                    progress.time,
-                )
-            })
-            .try_for_each(|progress: RenderProgress| {
-                app_handle
-                    .emit_to(consts::MAIN_WINDOW, consts::RENDERING_EVENT, progress)
-                    .map_err(|err: tauri::Error| {
-                        eprintln!("Error emitting rendering event: {}", err);
-                        // Return an error to stop iteration
-                        std::io::Error::new(std::io::ErrorKind::Other, "Event emission error")
-                    })
-            });
+pub fn render(render_info: RenderInfo, app_handle: AppHandle) {
+    let args = vec![
+        "-y".to_string(),
+        "-i".to_string(),
+        render_info.input_video,
+        "-vf".to_string(),
+        format!("subtitles='{}'", render_info.subtitles_file),
+        render_info.output_video.clone(),
+    ];
+    run_render(app_handle, args, render_info.output_video);
+}
 
-        // Handle errors from rendering or event emission
-        if let Err(err) = result {
-            eprintln!("Error during rendering: {}", err);
-            // Emit a failure event to the frontend
-            app_handle
-                .emit_to(
-                    consts::MAIN_WINDOW,
-                    consts::RENDERING_ERROR_EVENT,
-                    "Render Failed!",
-                )
-                .unwrap_or_else(|err| {
-                    eprintln!("Failed to emit render failure event: {}", err);
-                });
-        } else {
-            // Emit a success event to the frontend
-            app_handle
-                .emit_to(
-                    consts::MAIN_WINDOW,
-                    consts::RENDER_SUCCESS_EVENT,
-                    render_info.output_video,
-                )
-                .unwrap_or_else(|err| {
-                    eprintln!("Failed to emit render success event: {}", err);
-                });
+#[tauri::command]
+pub fn render_without_subtitles(render_info: RenderInfo, app_handle: AppHandle) {
+    let args = vec![
+        "-y".to_string(),
+        "-i".to_string(),
+        render_info.input_video,
+        render_info.output_video.clone(),
+    ];
+    run_render(app_handle, args, render_info.output_video);
+}
+
+/// Stops the running render. The render thread deletes the partial output once ffmpeg has exited
+/// and then emits `RENDER_CANCELLED_EVENT`. Returns false when there was nothing to cancel.
+#[tauri::command]
+pub fn cancel_render(state: State<'_, RenderState>) -> Result<bool, String> {
+    let mut guard = state.child.lock().map_err(|err| err.to_string())?;
+    match guard.as_mut() {
+        Some(child) => {
+            state.cancelled.store(true, Ordering::SeqCst);
+            if let Err(err) = child.kill() {
+                state.cancelled.store(false, Ordering::SeqCst);
+                return Err(format!("Failed to stop rendering: {}", err));
+            }
+            Ok(true)
         }
-    });
+        None => Ok(false),
+    }
 }
 
 #[tauri::command]
@@ -352,4 +380,3 @@ pub fn uninstall_ffmpeg(app_handle: AppHandle) {
         }
     });
 }
-

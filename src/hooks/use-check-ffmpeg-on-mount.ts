@@ -11,7 +11,7 @@ export const useCheckFFmpegOnMount = () => {
   onMount(() => {
     invokeFFmpegVersionEvent().then((value) => {
       if (value) {
-        setFFmpegVersion(value as string);
+        setFFmpegVersion(value);
         setFFmpegState(FFMPEG_STATE.INSTALLED);
         return;
       }

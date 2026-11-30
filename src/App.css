@@ -1,9 +1,13 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: all;
+}
 
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+  font-family:
+    Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", Avenir, Helvetica,
+    Arial, sans-serif;
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
@@ -13,11 +17,525 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
+
+  /* Glass tokens derived from the active DaisyUI theme */
+  --glass-bg: color-mix(in oklab, var(--color-base-100) 55%, transparent);
+  --glass-bg-strong: color-mix(in oklab, var(--color-base-100) 72%, transparent);
+  --glass-bg-soft: color-mix(in oklab, var(--color-base-100) 32%, transparent);
+  --glass-border: color-mix(in oklab, var(--color-base-content) 16%, transparent);
+  --glass-highlight: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--color-base-100), var(--color-base-content) 14%) 85%,
+    transparent
+  );
+  --glass-shadow: 0 10px 30px -12px
+    color-mix(in oklab, var(--color-neutral) 55%, transparent);
+  --glass-blur: blur(24px) saturate(180%);
+}
+
+html {
+  background-color: var(--color-base-200);
+  /* Static soft mesh so the color reaches every corner of the window */
+  background-image:
+    radial-gradient(
+      70% 50% at 5% 5%,
+      color-mix(in oklab, var(--color-primary) 24%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 50% at 100% 35%,
+      color-mix(in oklab, var(--color-secondary) 20%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 50% at 30% 100%,
+      color-mix(in oklab, var(--color-accent) 20%, transparent),
+      transparent 70%
+    );
+  background-attachment: fixed;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--color-base-content);
+  overflow-x: hidden;
+}
+
+/* Large soft blobs drifting behind the glass surfaces */
+body::before,
+body::after,
+#root::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.3;
+}
+
+body::before {
+  width: 32rem;
+  height: 32rem;
+  top: -10rem;
+  left: -10rem;
+  background: radial-gradient(circle, var(--color-primary), transparent 70%);
+  animation: drift-a 22s ease-in-out infinite alternate;
+}
+
+body::after {
+  width: 34rem;
+  height: 34rem;
+  right: -12rem;
+  top: 20%;
+  background: radial-gradient(circle, var(--color-secondary), transparent 70%);
+  animation: drift-b 28s ease-in-out infinite alternate;
+}
+
+#root::before {
+  width: 30rem;
+  height: 30rem;
+  left: -4rem;
+  bottom: -12rem;
+  background: radial-gradient(circle, var(--color-accent), transparent 70%);
+  animation: drift-c 25s ease-in-out infinite alternate;
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate(8rem, 6rem) scale(1.15);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate(-6rem, 8rem) scale(1.1);
+  }
+}
+@keyframes drift-c {
+  to {
+    transform: translate(10rem, -4rem) scale(1.15);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
 }
 
 .app-layout {
   width: 100%;
-  max-width: 600px;
+  max-width: 768px;
 
-  height: 100vh;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Clears the fixed floating dock (its measured height) plus its 1rem offset and some breathing room */
+  padding-bottom: calc(var(--dock-height, 0px) + 2.5rem);
+}
+
+.page-enter {
+  animation: page-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Unlayered so these win over DaisyUI's own layer */
+/* ---------- Surfaces ---------- */
+.glass-card {
+  position: relative;
+  background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--color-base-content) 5%, transparent),
+      transparent 60%
+    ),
+    color-mix(in oklab, var(--color-base-100) 38%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  backdrop-filter: blur(32px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-box);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+.gradient-text {
+  background: linear-gradient(
+    120deg,
+    var(--color-base-content),
+    color-mix(in oklab, var(--color-primary) 45%, var(--color-base-content))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---------- Inputs ---------- */
+.input {
+  background: var(--glass-bg-soft);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-field);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+.input:hover {
+  background: var(--glass-bg);
+}
+.input:focus-within {
+  outline: none;
+  border-color: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--color-base-content) 12%, transparent),
+    inset 0 1px 0 var(--glass-highlight);
+}
+.input input {
+  outline: none;
+  background: transparent;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease,
+    filter 0.18s ease;
+}
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.btn:not(:disabled):active {
+  transform: translateY(0) scale(0.97);
+}
+.btn:not([class*="btn-"]) {
+  background: var(--glass-bg-soft);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+.btn:not([class*="btn-"]):not(:disabled):hover {
+  background: var(--glass-bg);
+}
+.btn-floating {
+  /* Opaque so it stays readable when straddling a glass card's edge */
+  background: var(--color-base-100);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.btn-floating:not(:disabled):hover {
+  background: color-mix(in oklab, var(--color-base-100), var(--color-base-content) 8%);
+}
+.btn-primary,
+.btn-secondary,
+.btn-accent,
+.btn-info,
+.btn-error,
+.btn-success {
+  box-shadow: 0 4px 12px -6px var(--btn-bg);
+}
+.btn:disabled {
+  box-shadow: none;
+  opacity: 0.55;
+}
+
+/* ---------- Floating tab bar ---------- */
+.floating-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  /* Same width as the app content (max 600px minus the 2rem page padding on each side) */
+  width: calc(min(100vw, 768px) - 6rem);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+/* Avoids a stray flex gap above the tab bar when no page has mounted actions */
+.floating-actions-slot:empty {
+  display: none;
+}
+.floating-bar {
+  /* Distance from the bar's outer edge to its contents: padding + 1px border */
+  --bar-inset: calc(0.25rem + 1px);
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: color-mix(in oklab, var(--color-base-100) 45%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  backdrop-filter: blur(32px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-box);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+}
+.floating-actions {
+  animation: page-in 0.3s ease both;
+}
+.floating-actions-bare {
+  display: flex;
+  justify-content: center;
+  animation: page-in 0.3s ease both;
+}
+.floating-actions-bare .btn {
+  border: none;
+}
+.floating-actions > .btn {
+  flex: 1;
+  min-width: 0;
+  /* Concentric with the bar so the corners follow the theme's radius */
+  border-radius: max(0px, calc(var(--radius-box) - var(--bar-inset)));
+}
+.floating-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem 0.875rem;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  border: 1px solid transparent;
+  /* Concentric with the bar so the corners follow the theme's radius */
+  border-radius: max(0px, calc(var(--radius-box) - var(--bar-inset)));
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.floating-tab:hover {
+  color: var(--color-base-content);
+}
+.floating-tab[aria-current="page"] {
+  color: var(--color-base-content);
+  background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  border-color: var(--glass-border);
+}
+
+.badge {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--color-base-content);
+}
+.modal-box {
+  background: color-mix(in oklab, var(--color-base-100) 82%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  backdrop-filter: blur(32px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-box);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+/* A badge inside an input follows the input's corner radius rather than DaisyUI's selector radius */
+.input .badge {
+  border-radius: var(--radius-field);
+}
+
+/* Progress bars are built from divs: a native <progress> can't round its fill consistently across webviews */
+.progress-track {
+  position: relative;
+  width: 100%;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-field);
+  background-color: color-mix(in oklab, var(--color-base-content) 14%, transparent);
+  border: 1px solid var(--glass-border);
+  /* The fill sits inside the 1px border, so its corners must use the inner radius to sit flush */
+  --track-inner-radius: calc(var(--radius-field) - 1px);
+  box-shadow: inset 0 1px 2px
+    color-mix(in oklab, var(--color-neutral) 25%, transparent);
+}
+.progress-fill {
+  height: 100%;
+  border-radius: var(--track-inner-radius);
+  background: currentColor;
+  transition: width 0.3s ease;
+}
+.progress-indeterminate::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 35%;
+  border-radius: var(--track-inner-radius);
+  background: currentColor;
+  animation: indeterminate-slide 1.4s ease-in-out infinite alternate;
+}
+/* The block is 35% of the track, so its own width x 1.857 is the remaining 65% of travel */
+@keyframes indeterminate-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(185.7%);
+  }
+}
+
+
+/* ---------- Focus (keyboard users) ---------- */
+.btn:focus-visible,
+.floating-tab:focus-visible,
+.theme-swatch:focus-visible,
+.input-clear:focus-visible,
+.path-copy:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Form details ---------- */
+.field-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.field-hint {
+  font-size: 0.75rem;
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+}
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-error);
+}
+.input.input-invalid {
+  border-color: color-mix(in oklab, var(--color-error) 70%, transparent);
+}
+.input-clear,
+.path-copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 0.25rem;
+  cursor: pointer;
+  border-radius: var(--radius-field);
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.input-clear:hover,
+.path-copy:hover {
+  color: var(--color-base-content);
+  background: color-mix(in oklab, var(--color-base-content) 12%, transparent);
+}
+
+/* Fixed-width digits so live values don't jitter while rendering */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Status pill ---------- */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  color: var(--color-base-content);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-field);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  animation: page-in 0.3s ease both;
+}
+
+.status-pill-block {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+/* ---------- Waving dots (e.g. "Rendering...") ---------- */
+.wave-dots > span {
+  display: inline-block;
+  /* Same color the gradient title ends with, so the dots read as part of it */
+  color: color-mix(in oklab, var(--color-primary) 45%, var(--color-base-content));
+  animation: dot-wave 1.2s ease-in-out infinite;
+}
+.wave-dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.wave-dots > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes dot-wave {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-0.3em);
+  }
+}
+
+/* ---------- Result screens ---------- */
+.result-icon {
+  filter: drop-shadow(0 0 14px color-mix(in oklab, currentColor 55%, transparent));
+  animation: icon-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+@keyframes icon-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+}
+.path-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  color: color-mix(in oklab, var(--color-base-content) 75%, transparent);
+  background: var(--glass-bg-soft);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-field);
+}
+.path-chip-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Keep the filename visible by truncating the start of long paths */
+  direction: rtl;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after,
+  #root::before,
+  .page-enter,
+  .floating-actions,
+  .floating-actions-bare,
+  .status-pill,
+  .progress-indeterminate::before,
+  .wave-dots > span,
+  .result-icon {
+    animation: none;
+  }
 }

@@ -1,12 +1,9 @@
-import { IVideoRenderRequest } from "@/types";
-import { FieldValidators } from "@tanstack/solid-form";
-
 export const isFileExtensionInvalid = (
   filePath: string,
   fileExtensions: string[],
 ) => {
   if (!filePath) return false;
-  var fileExtension = filePath.split(".").pop();
+  let fileExtension = filePath.split(".").pop();
   if (fileExtension && fileExtensions.includes(fileExtension)) {
     return false;
   }
@@ -21,8 +18,8 @@ export const getFileValidator = ({
   fieldName: string;
   fileExtensions?: string[];
   isRequired?: boolean;
-}): FieldValidators<IVideoRenderRequest, any> => ({
-  onChange: ({ value }) => {
+}) => ({
+  onChange: ({ value }: { value: string }) => {
     if (!value && isRequired) {
       return `The '${fieldName}' field is required!`;
     }

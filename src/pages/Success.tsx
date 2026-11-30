@@ -1,16 +1,16 @@
 import { Header } from "@/components";
+import { PathChip } from "@/components/PathChip";
 import { HOME_PATH } from "@/config/routes.config";
+import { useOpenOutputPath } from "@/hooks";
 import { ISuccessState } from "@/types";
-import { getFolderPath } from "@/utils";
 import { useLocation, useNavigate } from "@solidjs/router";
-import { open } from "@tauri-apps/api/shell";
 import {
   CircleCheckBigIcon,
   FileIcon,
-  FolderOpenIcon,
+  FolderSearch,
   HomeIcon,
 } from "lucide-solid";
-import { Component } from "solid-js";
+import { Component, Show } from "solid-js";
 
 const Success: Component<{}> = () => {
   const navigate = useNavigate();
@@ -20,43 +20,42 @@ const Success: Component<{}> = () => {
 
   const { state } = useLocation<ISuccessState>();
   const outputFilePath = state?.outputFilePath;
-
-  const openFileLocation = () => {
-    if (outputFilePath) {
-      open(getFolderPath(outputFilePath));
-    }
-  };
-
-  const openFile = () => {
-    if (outputFilePath) {
-      open(outputFilePath);
-    }
-  };
+  const {
+    error: openError,
+    openFile,
+    openFileLocation,
+  } = useOpenOutputPath(() => outputFilePath);
 
   return (
-    <div class="flex flex-col items-center gap-8">
+    <div class="w-full flex flex-col items-center gap-8">
       <Header title="🔥 Result 🔥" />
-      <div class="indicator w-full">
-        <div class="text-success flex flex-col items-center gap-4 card bg-neutral p-6 pb-12 w-full">
-          <CircleCheckBigIcon size={48} strokeWidth={2} />
-          <Header title="Success!" />
+      <div class="w-full flex flex-col items-center">
+        <div class="text-success flex flex-col items-center gap-4 glass-card p-8 pb-12 w-full">
+          <CircleCheckBigIcon class="result-icon" size={48} strokeWidth={2} />
+          <Header title="Success!" plain />
+          <Show when={outputFilePath}>
+            <PathChip path={outputFilePath!} />
+          </Show>
         </div>
-        <div class="indicator-item indicator-bottom indicator-center w-full flex justify-center">
-          <div class="join">
-            <button class="join-item btn" onClick={handleBackToHome}>
-              <HomeIcon />
-              <span>Back to Home</span>
-            </button>
-            <button class="join-item btn btn-info" onClick={openFileLocation}>
-              <FolderOpenIcon />
-              <span>Open File Location</span>
-            </button>
-            <button class="join-item btn btn-secondary" onClick={openFile}>
-              <FileIcon />
-              <span>Open File</span>
-            </button>
-          </div>
+        <div class="relative -mt-5 flex flex-wrap justify-center gap-2">
+          <button class="btn btn-floating" onClick={handleBackToHome}>
+            <HomeIcon />
+            <span>Home</span>
+          </button>
+          <button class="btn btn-info" onClick={openFileLocation}>
+            <FolderSearch />
+            <span>File Location</span>
+          </button>
+          <button class="btn btn-secondary" onClick={openFile}>
+            <FileIcon />
+            <span>Open File</span>
+          </button>
         </div>
+        <Show when={openError()}>
+          <p class="text-error mt-4" role="alert">
+            {openError()}
+          </p>
+        </Show>
       </div>
     </div>
   );

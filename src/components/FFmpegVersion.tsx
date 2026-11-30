@@ -9,7 +9,7 @@ import {
   setFFmpegVersion,
   setFFmpegDownloadProgress,
 } from "@/signals/ffmpeg-info.signal";
-import { TagIcon } from "lucide-solid";
+import { CheckIcon, TagIcon } from "lucide-solid";
 import { Component, Match, Switch } from "solid-js";
 
 export const FFmpegVersion: Component<{}> = () => {
@@ -30,24 +30,25 @@ export const FFmpegVersion: Component<{}> = () => {
     invokeDownloadFFmpeg();
   };
 
+  //@ts-ignore
   const handleUninstall = () => {
     setFFmpegState(FFMPEG_STATE.UNINSTALLING);
     invokeUninstallFFmpeg();
   };
 
   return (
-    <label class="w-full form-control">
+    <label class="w-full flex flex-col gap-2 py-2">
       {/* Top Label */}
-      <div class="label">
-        <span class="label-text">FFmpeg Version</span>
+      <div class="field-label">
+        <span>FFmpeg Version</span>
       </div>
-      <div class="join">
+      <div class="flex items-center gap-2">
         {/* Input Component with Icon */}
-        <div class="join-item w-full input input-bordered cursor-pointer flex items-center gap-3">
+        <div class="min-w-0 flex-1 input cursor-pointer flex items-center gap-3">
           <TagIcon />
           <input
             type="text"
-            class="w-full grow cursor-pointer"
+            class="min-w-0 grow cursor-pointer"
             readonly
             placeholder="FFmpeg not found!"
             value={ffmpegVersion() || "FFmpeg not found!"}
@@ -57,32 +58,35 @@ export const FFmpegVersion: Component<{}> = () => {
 
         <Switch
           fallback={
-            <button class="join-item btn btn-secondary" onClick={handleInstall}>
+            <button class="btn btn-secondary" onClick={handleInstall}>
               Install
             </button>
           }
         >
           <Match when={ffmpegState() == FFMPEG_STATE.CHECKING}>
-            <button class="join-item btn btn-secondary" disabled>
+            <button class="btn btn-secondary" disabled>
               <span class="loading loading-spinner loading-md"></span>
               Checking
             </button>
           </Match>
           <Match when={ffmpegState() == FFMPEG_STATE.INSTALLING}>
-            <button class="join-item btn btn-secondary" disabled>
+            <button class="btn btn-secondary" disabled>
               <span class="loading loading-spinner loading-md"></span>
               Installing
             </button>
           </Match>
           <Match when={ffmpegState() == FFMPEG_STATE.UNINSTALLING}>
-            <button class="join-item btn btn-error" disabled>
+            <button class="btn btn-error" disabled>
               <span class="loading loading-spinner loading-md"></span>
               Uninstalling
             </button>
           </Match>
           <Match when={ffmpegState() == FFMPEG_STATE.INSTALLED}>
-            <button class="join-item btn btn-primary">Installed</button>
-            {/* <button class="join-item btn btn-error" onClick={handleUninstall}>
+            <span class="btn btn-success pointer-events-none" aria-disabled="true">
+              <CheckIcon size={18} />
+              Installed
+            </span>
+            {/* <button class="btn btn-error" onClick={handleUninstall}>
               Uninstall
             </button> */}
           </Match>
