@@ -54,7 +54,7 @@ export default function PreviewControls() {
 
   return (
     <aside
-      class="w-full max-w-[600px] p-4 bg-base-200 flex flex-wrap gap-3"
+      class="w-full max-w-[768px] p-4 bg-base-200 flex flex-wrap gap-3"
       aria-label="UI preview controls"
     >
       <div class="w-full font-bold">UI preview — simulated backend</div>
