@@ -6,7 +6,7 @@ import { HOME_PATH } from "@/config/routes.config";
 import { useNavigate } from "@solidjs/router";
 import { getVersion } from "@tauri-apps/api/app";
 import { HomeIcon } from "lucide-solid";
-import { Component, createSignal, onMount } from "solid-js";
+import { Component, createSignal, onMount, Show } from "solid-js";
 
 const Settings: Component<{}> = () => {
   const navigate = useNavigate();
@@ -14,6 +14,9 @@ const Settings: Component<{}> = () => {
     navigate(HOME_PATH);
   };
 
+  const [activeTab, setActiveTab] = createSignal<"settings" | "theme">(
+    "settings",
+  );
   const [appVersion, setAppVersion] = createSignal("");
   onMount(() => {
     getVersion().then(setAppVersion);
@@ -23,12 +26,36 @@ const Settings: Component<{}> = () => {
     <div class="flex flex-col items-center gap-8 justify-between w-full h-full">
       <div class="flex flex-col items-center gap-8 justify-between w-full">
         <Header title="⚙️ Settings ⚙️" />
-        <div class="card bg-neutral flex flex-col w-full gap-5 p-8">
-          <ThemeController />
-          <FFmpegVersion />
-          <div class="flex w-full items-center justify-center mt-8">
-            v{appVersion()}
+        <div class="card glass text-neutral-content flex flex-col w-full gap-5 p-8">
+          <div role="tablist" class="tabs tabs-boxed">
+            <button
+              role="tab"
+              class="tab flex-1"
+              classList={{ "tab-active": activeTab() === "settings" }}
+              onClick={() => setActiveTab("settings")}
+            >
+              Settings
+            </button>
+            <button
+              role="tab"
+              class="tab flex-1"
+              classList={{ "tab-active": activeTab() === "theme" }}
+              onClick={() => setActiveTab("theme")}
+            >
+              Theme
+            </button>
           </div>
+          <Show when={activeTab() === "settings"}>
+            <FFmpegVersion />
+            <Show when={appVersion()}>
+              <div class="flex w-full items-center justify-center mt-8">
+                v{appVersion()}
+              </div>
+            </Show>
+          </Show>
+          <Show when={activeTab() === "theme"}>
+            <ThemeController />
+          </Show>
         </div>
       </div>
       <div class="flex flex-row items-center w-full">

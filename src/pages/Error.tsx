@@ -14,7 +14,7 @@ const Error: Component<{}> = () => {
     <div class="flex flex-col items-center gap-8">
       <Header title="😥 Oops... 🍌" />
       <div class="indicator w-full">
-        <div class="text-error flex flex-col items-center gap-4 card bg-neutral p-6 pb-12 w-full">
+        <div class="text-error flex flex-col items-center gap-4 card glass p-6 pb-12 w-full">
           <CircleXIcon size={48} strokeWidth={2} />
           <Header title="Failed!" />
         </div>
