@@ -5,12 +5,14 @@ import { getFolderPath } from "@/utils";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { open } from "@tauri-apps/api/shell";
 import {
+  CheckIcon,
   CircleCheckBigIcon,
+  CopyIcon,
   FileIcon,
   FolderOpenIcon,
   HomeIcon,
 } from "lucide-solid";
-import { Component } from "solid-js";
+import { Component, createSignal, onCleanup, Show } from "solid-js";
 
 const Success: Component<{}> = () => {
   const navigate = useNavigate();
@@ -33,13 +35,64 @@ const Success: Component<{}> = () => {
     }
   };
 
+  const [copied, setCopied] = createSignal(false);
+  let copiedTimer: number | undefined;
+  onCleanup(() => clearTimeout(copiedTimer));
+
+  const writeToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Some webviews block the async API; fall back to a temporary selection
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      if (!ok) throw new Error("copy failed");
+    }
+  };
+
+  const copyPath = async () => {
+    if (!outputFilePath) return;
+    try {
+      await writeToClipboard(outputFilePath);
+      setCopied(true);
+      clearTimeout(copiedTimer);
+      copiedTimer = window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
     <div class="w-full flex flex-col items-center gap-8">
       <Header title="🔥 Result 🔥" />
       <div class="w-full flex flex-col items-center">
         <div class="text-success flex flex-col items-center gap-4 glass-card p-8 pb-12 w-full">
-          <CircleCheckBigIcon size={48} strokeWidth={2} />
+          <CircleCheckBigIcon class="result-icon" size={48} strokeWidth={2} />
           <Header title="Success!" plain />
+          <Show when={outputFilePath}>
+            <div class="path-chip">
+              <span class="path-chip-text" title={outputFilePath}>
+                <bdi>{outputFilePath}</bdi>
+              </span>
+              <button
+                type="button"
+                class="path-copy"
+                aria-label={copied() ? "Copied" : "Copy file path"}
+                title={copied() ? "Copied!" : "Copy file path"}
+                onClick={copyPath}
+              >
+                <Show when={copied()} fallback={<CopyIcon size={14} />}>
+                  <CheckIcon size={14} class="text-success" />
+                </Show>
+              </button>
+            </div>
+          </Show>
         </div>
         <div class="relative -mt-5 flex flex-wrap justify-center gap-2">
           <button class="btn btn-floating" onClick={handleBackToHome}>

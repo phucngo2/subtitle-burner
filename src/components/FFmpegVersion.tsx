@@ -9,7 +9,7 @@ import {
   setFFmpegVersion,
   setFFmpegDownloadProgress,
 } from "@/signals/ffmpeg-info.signal";
-import { TagIcon } from "lucide-solid";
+import { CheckIcon, TagIcon } from "lucide-solid";
 import { Component, Match, Switch } from "solid-js";
 
 export const FFmpegVersion: Component<{}> = () => {
@@ -39,7 +39,7 @@ export const FFmpegVersion: Component<{}> = () => {
   return (
     <label class="w-full flex flex-col gap-2 py-2">
       {/* Top Label */}
-      <div class="text-sm">
+      <div class="field-label">
         <span>FFmpeg Version</span>
       </div>
       <div class="flex items-center gap-2">
@@ -82,7 +82,10 @@ export const FFmpegVersion: Component<{}> = () => {
             </button>
           </Match>
           <Match when={ffmpegState() == FFMPEG_STATE.INSTALLED}>
-            <button class="btn btn-primary">Installed</button>
+            <span class="btn btn-success pointer-events-none" aria-disabled="true">
+              <CheckIcon size={18} />
+              Installed
+            </span>
             {/* <button class="btn btn-error" onClick={handleUninstall}>
               Uninstall
             </button> */}

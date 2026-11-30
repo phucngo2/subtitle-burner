@@ -23,7 +23,12 @@ const RenderProgress: Component<{}> = () => {
   return (
     <div class="flex flex-col items-center gap-8">
       <Header title="Rendering..." />
-      <progress class="progress progress-primary w-full"></progress>
+      <div
+        class="progress-track progress-indeterminate text-primary"
+        role="progressbar"
+        aria-busy="true"
+        aria-label="Rendering"
+      ></div>
       <RenderProgressInfo />
     </div>
   );

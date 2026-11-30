@@ -16,16 +16,16 @@ export const Input: Component<Props> = (props) => {
     <label class="w-full flex flex-col gap-2 py-2">
       {/* Top Label */}
       <div class="flex items-center justify-between gap-2 text-sm">
-        <span>
+        <span class="field-label">
           <Show when={props.required}>
-            <span class="text-red-500">* </span>
+            <span class="text-error" aria-hidden="true">
+              *{" "}
+            </span>
           </Show>
           {props.label}
         </span>
         <Show when={props.allowedExtensions}>
-          <span class="text-xs">
-            ({props.allowedExtensions?.join(", ")})
-          </span>
+          <span class="field-hint">({props.allowedExtensions?.join(", ")})</span>
         </Show>
       </div>
 
@@ -53,10 +53,8 @@ export const Input: Component<Props> = (props) => {
           props.field().state.meta.errors.length
         }
       >
-        <div>
-          <span class="text-xs text-red-500">
-            {props.field().state.meta.errors.join(", ")}
-          </span>
+        <div class="field-error" role="alert">
+          {props.field().state.meta.errors.join(", ")}
         </div>
       </Show>
     </label>

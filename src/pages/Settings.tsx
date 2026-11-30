@@ -40,8 +40,8 @@ const Settings: Component<{}> = () => {
           <Show when={activeTab() === "settings"}>
             <FFmpegVersion />
             <Show when={appVersion()}>
-              <div class="flex w-full items-center justify-center mt-8">
-                v{appVersion()}
+              <div class="flex w-full items-center justify-center mt-6">
+                <span class="badge badge-sm tabular">v{appVersion()}</span>
               </div>
             </Show>
           </Show>

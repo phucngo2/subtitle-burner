@@ -9,34 +9,56 @@ import { Component, Match, Switch } from "solid-js";
 
 export const FFmpegMessage: Component<{}> = () => {
   return (
-    <div class="w-full flex justify-center text-center">
+    <div class="w-full flex justify-center text-center" role="status">
       <Switch fallback={<></>}>
         <Match when={ffmpegState() == FFMPEG_STATE.NOT_INSTALLED}>
-          <div class="chat-bubble">
-            <div>🥲 FFmpeg is not installed! 😥</div>
-            <div>Please go to the Settings to install FFmpeg!</div>
+          <div class="status-pill">
+            <div class="flex flex-col items-center gap-0.5">
+              <div class="flex items-center gap-3">
+                <span class="status status-warning" aria-hidden="true"></span>
+                <span>🥲 FFmpeg is not installed! 😥</span>
+              </div>
+              <div class="field-hint">
+                Please go to the Settings to install FFmpeg!
+              </div>
+            </div>
           </div>
         </Match>
         <Match when={ffmpegState() == FFMPEG_STATE.ERROR}>
-          <div class="chat-bubble">
+          <div class="status-pill">
+            <span class="status status-error" aria-hidden="true"></span>
             <div>😵 FFmpeg failed to install! 😨</div>
           </div>
         </Match>
         <Match when={ffmpegState() == FFMPEG_STATE.INSTALLING}>
-          <div class="chat-bubble">
-            <div>
-              🤖 Installing... {ffmpegDownloadedMb().toFixed(1)} MB /{" "}
-              {ffmpegTotalMb().toFixed(1)} MB 🚀 {ffmpegDownloadProgress()}%
+          <div class="status-pill status-pill-block">
+            <div class="flex items-center justify-center gap-3 tabular">
+              <span
+                class="status status-info animate-pulse"
+                aria-hidden="true"
+              ></span>
+              <div>
+                🤖 Installing... {ffmpegDownloadedMb().toFixed(1)} MB /{" "}
+                {ffmpegTotalMb().toFixed(1)} MB 🚀 {ffmpegDownloadProgress()}%
+              </div>
             </div>
-            <progress
-              class="progress progress-secondary w-full mt-3"
-              value={ffmpegDownloadProgress()}
-              max="100"
-            ></progress>
+            <div
+              class="progress-track text-secondary"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow={ffmpegDownloadProgress()}
+            >
+              <div
+                class="progress-fill"
+                style={{ width: `${ffmpegDownloadProgress()}%` }}
+              ></div>
+            </div>
           </div>
         </Match>
         <Match when={ffmpegState() == FFMPEG_STATE.INSTALLED}>
-          <div class="chat-bubble">
+          <div class="status-pill">
+            <span class="status status-success" aria-hidden="true"></span>
             <div>🐱 FFmpeg installed! 😊</div>
           </div>
         </Match>

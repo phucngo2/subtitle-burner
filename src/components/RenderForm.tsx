@@ -118,6 +118,7 @@ export const RenderForm: Component<{}> = () => {
           }}
           Icon={<RocketIcon />}
           disabled={!ffmpegVersion()}
+          title={ffmpegVersion() ? undefined : "Install FFmpeg in Settings first"}
         >
           Submit
         </Button>

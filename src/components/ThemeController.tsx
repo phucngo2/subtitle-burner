@@ -6,15 +6,13 @@ import { Component, For } from "solid-js";
 export const ThemeController: Component<{}> = () => {
   return (
     <div class="w-full flex flex-col gap-3">
-      <span class="text-sm">
-        Appearance
-      </span>
+      <span class="field-label">Appearance</span>
       <div class="grid grid-cols-4 gap-3 max-h-80 overflow-y-auto p-1">
         <For each={THEMES}>
           {(theme) => (
             <button
               type="button"
-              class="flex flex-col items-center gap-1.5 cursor-pointer"
+              class="theme-swatch flex flex-col items-center gap-1.5 cursor-pointer rounded-box"
               aria-pressed={appTheme() === theme}
               onClick={() => setAppTheme(theme)}
             >

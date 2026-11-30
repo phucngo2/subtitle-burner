@@ -13,7 +13,7 @@ export const InfoItem: Component<Props> = (props) => {
         {props.Icon}
         <span>{props.title}</span>
       </div>
-      <span class="badge px-5 py-3">{props.value}</span>
+      <span class="badge tabular px-5 py-3">{props.value}</span>
     </div>
   );
 };
