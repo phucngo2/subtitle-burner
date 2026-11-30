@@ -30,24 +30,25 @@ export const FFmpegVersion: Component<{}> = () => {
     invokeDownloadFFmpeg();
   };
 
+  //@ts-ignore
   const handleUninstall = () => {
     setFFmpegState(FFMPEG_STATE.UNINSTALLING);
     invokeUninstallFFmpeg();
   };
 
   return (
-    <label class="w-full form-control">
+    <label class="w-full flex flex-col gap-2 py-2">
       {/* Top Label */}
-      <div class="label">
-        <span class="label-text">FFmpeg Version</span>
+      <div class="text-sm">
+        <span>FFmpeg Version</span>
       </div>
       <div class="join">
         {/* Input Component with Icon */}
-        <div class="join-item w-full input input-bordered cursor-pointer flex items-center gap-3">
+        <div class="join-item min-w-0 flex-1 input cursor-pointer flex items-center gap-3">
           <TagIcon />
           <input
             type="text"
-            class="w-full grow cursor-pointer"
+            class="min-w-0 grow cursor-pointer"
             readonly
             placeholder="FFmpeg not found!"
             value={ffmpegVersion() || "FFmpeg not found!"}

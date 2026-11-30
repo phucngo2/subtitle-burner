@@ -1,4 +1,4 @@
-// All DaisyUI built-in themes (enabled via `daisyui.themes: true` in tailwind.config.js).
+// All DaisyUI built-in themes; enabled in App.css.
 export const THEMES = [
   "dark",
   "light",
@@ -32,4 +32,7 @@ export const THEMES = [
   "dim",
   "nord",
   "sunset",
+  "caramellatte",
+  "abyss",
+  "silk",
 ];

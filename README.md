@@ -25,6 +25,18 @@ reloads the page when it completes.
 
 Use the normal `npm run tauri dev` workflow for the actual desktop backend.
 The preview controls and mocks are not enabled in normal development or builds.
+## Frontend dependencies
+
+The frontend uses Solid 1.9.20, TanStack Solid Form 1.33.6, Lucide Solid 1.84.0,
+DaisyUI 5.8.3, and Tailwind CSS 4.3.5. Solid 2 is deferred because the current
+TanStack Solid Form and Lucide Solid releases declare Solid 1 peer dependencies.
+
+Tailwind is integrated through `@tailwindcss/vite`. DaisyUI and its built-in
+themes are configured in `src/App.css`; no PostCSS or JavaScript Tailwind
+configuration is needed. The theme picker preserves the existing theme choices.
+
+Tailwind 4 requires Safari 16.4+, Chrome 111+, or Firefox 128+. Desktop builds
+must use a compatible system webview, including Safari 16.4+ on macOS.
 ## Feedback
 If you encounter any issues or have suggestions for improvements, please let me know by <a href="https://github.com/phucngo2/tauri-subtitle-burner/issues/new" target="_blank">create an issue</a>.
 ## See also

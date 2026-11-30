@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import solid from "vite-plugin-solid";
+import tailwindcss from "@tailwindcss/vite";
 
 const previewModule = (name: string) =>
   decodeURIComponent(new URL(`./src/dev/tauri-${name}.ts`, import.meta.url).pathname)
@@ -7,7 +8,7 @@ const previewModule = (name: string) =>
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command, mode }) => ({
-  plugins: [solid()],
+  plugins: [solid(), tailwindcss()],
   resolve: {
     tsconfigPaths: true,
     alias:

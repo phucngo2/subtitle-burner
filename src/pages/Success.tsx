@@ -34,15 +34,15 @@ const Success: Component<{}> = () => {
   };
 
   return (
-    <div class="flex flex-col items-center gap-8">
+    <div class="w-full flex flex-col items-center gap-8">
       <Header title="🔥 Result 🔥" />
-      <div class="indicator w-full">
+      <div class="w-full flex flex-col items-center">
         <div class="text-success flex flex-col items-center gap-4 card glass p-6 pb-12 w-full">
           <CircleCheckBigIcon size={48} strokeWidth={2} />
           <Header title="Success!" />
         </div>
-        <div class="indicator-item indicator-bottom indicator-center w-full flex justify-center">
-          <div class="join">
+        <div class="relative -mt-6 w-full flex justify-center px-4">
+          <div class="join join-vertical sm:join-horizontal">
             <button class="join-item btn" onClick={handleBackToHome}>
               <HomeIcon />
               <span>Back to Home</span>

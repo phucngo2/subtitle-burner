@@ -55,7 +55,7 @@ export default function PreviewControls() {
       <label class="flex flex-col gap-1">
         Screen
         <select
-          class="select select-bordered select-sm"
+          class="select select-sm"
           value={location.pathname}
           onChange={(event) => changeScreen(event.currentTarget.value)}
         >
@@ -69,7 +69,7 @@ export default function PreviewControls() {
       <label class="flex flex-col gap-1">
         FFmpeg
         <select
-          class="select select-bordered select-sm"
+          class="select select-sm"
           value={ffmpegState()}
           onChange={(event) => changeFFmpegState(event.currentTarget.value)}
         >
@@ -84,7 +84,7 @@ export default function PreviewControls() {
       <label class="flex flex-col gap-1">
         Render outcome
         <select
-          class="select select-bordered select-sm"
+          class="select select-sm"
           onChange={(event) =>
             setRenderOutcome(
               event.currentTarget.value === "error" ? "error" : "success",

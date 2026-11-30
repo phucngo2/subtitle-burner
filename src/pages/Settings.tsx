@@ -27,7 +27,7 @@ const Settings: Component<{}> = () => {
       <div class="flex flex-col items-center gap-8 justify-between w-full">
         <Header title="⚙️ Settings ⚙️" />
         <div class="card bg-base-100 text-base-content border border-base-content/10 flex flex-col w-full gap-5 p-8">
-          <div role="tablist" class="tabs tabs-boxed">
+          <div role="tablist" class="tabs tabs-box">
             <button
               role="tab"
               class="tab flex-1"

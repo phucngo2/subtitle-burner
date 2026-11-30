@@ -16,15 +16,14 @@
     "@solidjs/router": "^0.13.6",
     "@tanstack/solid-form": "^1.33.6",
     "@tauri-apps/api": "^1",
-    "lucide-solid": "^0.396.0",
-    "solid-js": "^1.7.8"
+    "lucide-solid": "^1.84.0",
+    "solid-js": "^1.9.20"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^1",
-    "autoprefixer": "^10.4.19",
-    "daisyui": "^4.12.7",
-    "postcss": "^8.4.38",
-    "tailwindcss": "^3.4.4",
+    "@tailwindcss/vite": "~4.3.5",
+    "daisyui": "5.8.3",
+    "tailwindcss": "~4.3.5",
     "typescript": "^5.0.2",
     "vite": "^8.4.0",
     "vite-plugin-solid": "^2.11.17"

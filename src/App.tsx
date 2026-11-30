@@ -1,5 +1,6 @@
 import { Routes } from "@/components/Router";
 import { ScreenLoading } from "@/components/ScreenLoading";
+import { ThemeHolder } from "@/components/ThemeHolder";
 import { useCheckFFmpegOnMount, useFFmpegDownloadResult } from "@/hooks";
 import { Suspense } from "solid-js";
 import "./App.css";
@@ -9,9 +10,12 @@ function App() {
   useFFmpegDownloadResult();
 
   return (
-    <Suspense fallback={<ScreenLoading />}>
-      <Routes />
-    </Suspense>
+    <>
+      <ThemeHolder />
+      <Suspense fallback={<ScreenLoading />}>
+        <Routes />
+      </Suspense>
+    </>
   );
 }
 

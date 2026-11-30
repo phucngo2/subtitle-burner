@@ -6,7 +6,7 @@ import { Component, For } from "solid-js";
 export const ThemeController: Component<{}> = () => {
   return (
     <div class="w-full flex flex-col gap-3">
-      <span class="label-text tracking-wide">
+      <span class="text-sm tracking-wide">
         Appearance
       </span>
       <div class="grid grid-cols-4 gap-3 max-h-80 overflow-y-auto p-1">

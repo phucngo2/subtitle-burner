@@ -29,26 +29,26 @@ export const FilePicker: Component<Props> = (props) => {
   };
 
   return (
-    <label class="w-full form-control">
+    <label class="w-full flex flex-col gap-2 py-2">
       {/* Top Label */}
-      <div class="label">
-        <span class="label-text">
+      <div class="flex items-center justify-between gap-2 text-sm">
+        <span>
           <Show when={props.required}>
             <span class="text-red-500">* </span>
           </Show>
           {props.label}
         </span>
-        <span class="label-text-alt">
+        <span class="text-xs">
           ({props.allowedExtensions?.join(", ")})
         </span>
       </div>
 
       {/* Input Component with Icon */}
-      <div class="input input-bordered cursor-pointer flex items-center gap-3">
+      <div class="input w-full cursor-pointer flex items-center gap-3">
         {props.Icon}
         <input
           type="text"
-          class="w-full grow cursor-pointer"
+          class="min-w-0 grow cursor-pointer"
           value={props.field().state.value}
           onClick={(e) => {
             e.preventDefault();
@@ -67,8 +67,8 @@ export const FilePicker: Component<Props> = (props) => {
           props.field().state.meta.errors.length
         }
       >
-        <div class="label">
-          <span class="label-text-alt text-red-500">
+        <div>
+          <span class="text-xs text-red-500">
             {props.field().state.meta.errors.join(", ")}
           </span>
         </div>
