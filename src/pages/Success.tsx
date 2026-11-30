@@ -40,11 +40,11 @@ const Success: Component<{}> = () => {
         <div class="relative -mt-5 flex flex-wrap justify-center gap-2">
           <button class="btn btn-floating" onClick={handleBackToHome}>
             <HomeIcon />
-            <span>Back to Home</span>
+            <span>Home</span>
           </button>
           <button class="btn btn-info" onClick={openFileLocation}>
             <FolderSearch />
-            <span>Open File Location</span>
+            <span>File Location</span>
           </button>
           <button class="btn btn-secondary" onClick={openFile}>
             <FileIcon />
@@ -52,7 +52,9 @@ const Success: Component<{}> = () => {
           </button>
         </div>
         <Show when={openError()}>
-          <p class="text-error mt-4" role="alert">{openError()}</p>
+          <p class="text-error mt-4" role="alert">
+            {openError()}
+          </p>
         </Show>
       </div>
     </div>
