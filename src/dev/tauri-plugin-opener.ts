@@ -1,3 +1,3 @@
-export async function open(path: string) {
+export async function openPath(path: string) {
   window.alert(`UI preview: no file was opened.\n${path}`);
 }

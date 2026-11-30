@@ -15,12 +15,14 @@
   "dependencies": {
     "@solidjs/router": "^0.13.6",
     "@tanstack/solid-form": "^1.33.6",
-    "@tauri-apps/api": "^1",
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-dialog": "^2",
+    "@tauri-apps/plugin-opener": "^2",
     "lucide-solid": "^1.84.0",
     "solid-js": "^1.9.20"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^1",
+    "@tauri-apps/cli": "^2",
     "@tailwindcss/vite": "~4.3.5",
     "daisyui": "5.8.3",
     "tailwindcss": "~4.3.5",

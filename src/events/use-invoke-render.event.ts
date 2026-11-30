@@ -4,7 +4,7 @@ import {
 } from "@/config/events.config";
 import { IVideoRenderRequest } from "@/types";
 import { formatSubtitleFilePath, generateVideoOutputPath } from "@/utils";
-import { invoke } from "@tauri-apps/api";
+import { invoke } from "@tauri-apps/api/core";
 
 export const useInvokeRenderEvent = () => {
   return (request: IVideoRenderRequest) => {
