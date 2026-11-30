@@ -130,8 +130,8 @@ body::after {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  /* Clears the fixed floating tab bar (4.4rem tall incl. its offset) with some breathing room */
-  padding-bottom: 6.5rem;
+  /* Clears the fixed floating dock (its measured height) plus its 1rem offset and some breathing room */
+  padding-bottom: calc(var(--dock-height, 0px) + 2.5rem);
 }
 
 .page-enter {
@@ -260,9 +260,7 @@ body::after {
 }
 
 /* ---------- Floating tab bar ---------- */
-.floating-tabs {
-  /* Distance from the bar's outer edge to the tabs: padding + 1px border */
-  --tabs-inset: calc(0.25rem + 1px);
+.floating-dock {
   position: fixed;
   left: 50%;
   bottom: 1rem;
@@ -270,6 +268,17 @@ body::after {
   /* Same width as the app content (max 600px minus the 2rem page padding on each side) */
   width: calc(min(100vw, 600px) - 4rem);
   z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+/* Avoids a stray flex gap above the tab bar when no page has mounted actions */
+.floating-actions-slot:empty {
+  display: none;
+}
+.floating-bar {
+  /* Distance from the bar's outer edge to its contents: padding + 1px border */
+  --bar-inset: calc(0.25rem + 1px);
   display: flex;
   gap: 0.25rem;
   padding: 0.25rem;
@@ -281,6 +290,23 @@ body::after {
   box-shadow:
     var(--glass-shadow),
     inset 0 1px 0 var(--glass-highlight);
+}
+.floating-actions {
+  animation: page-in 0.3s ease both;
+}
+.floating-actions-bare {
+  display: flex;
+  justify-content: center;
+  animation: page-in 0.3s ease both;
+}
+.floating-actions-bare .btn {
+  border: none;
+}
+.floating-actions > .btn {
+  flex: 1;
+  min-width: 0;
+  /* Concentric with the bar so the corners follow the theme's radius */
+  border-radius: max(0px, calc(var(--radius-box) - var(--bar-inset)));
 }
 .floating-tab {
   display: flex;
@@ -297,7 +323,7 @@ body::after {
   color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
   border: 1px solid transparent;
   /* Concentric with the bar so the corners follow the theme's radius */
-  border-radius: max(0px, calc(var(--radius-box) - var(--tabs-inset)));
+  border-radius: max(0px, calc(var(--radius-box) - var(--bar-inset)));
   transition:
     background 0.2s ease,
     color 0.2s ease;
@@ -449,6 +475,30 @@ body::after {
   width: 100%;
 }
 
+/* ---------- Waving dots (e.g. "Rendering...") ---------- */
+.wave-dots > span {
+  display: inline-block;
+  /* Same color the gradient title ends with, so the dots read as part of it */
+  color: color-mix(in oklab, var(--color-primary) 45%, var(--color-base-content));
+  animation: dot-wave 1.2s ease-in-out infinite;
+}
+.wave-dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.wave-dots > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes dot-wave {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-0.3em);
+  }
+}
+
 /* ---------- Result screens ---------- */
 .result-icon {
   filter: drop-shadow(0 0 14px color-mix(in oklab, currentColor 55%, transparent));
@@ -495,8 +545,11 @@ body::after {
   body::after,
   #root::before,
   .page-enter,
+  .floating-actions,
+  .floating-actions-bare,
   .status-pill,
   .progress-indeterminate::before,
+  .wave-dots > span,
   .result-icon {
     animation: none;
   }

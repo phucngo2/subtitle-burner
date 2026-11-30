@@ -3,6 +3,8 @@ import { Component, For, JSXElement } from "solid-js";
 interface Props {
   title: JSXElement;
   plain?: boolean;
+  /** Rendered after the title, outside the gradient text (e.g. animated dots) */
+  suffix?: JSXElement;
 }
 
 const EMOJI_REGEX =
@@ -29,6 +31,7 @@ export const Header: Component<Props> = (props) => {
       ) : (
         props.title
       )}
+      {props.suffix}
     </h1>
   );
 };
