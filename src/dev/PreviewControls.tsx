@@ -4,6 +4,7 @@ import {
   RENDERING_PATH,
   SETTINGS_PATH,
   SUCCESS_PATH,
+  THEME_PATH,
 } from "@/config/routes.config";
 import {
   FFMPEG_STATE,
@@ -65,6 +66,7 @@ export default function PreviewControls() {
           onChange={(event) => changeScreen(event.currentTarget.value)}
         >
           <option value={HOME_PATH}>Home</option>
+          <option value={THEME_PATH}>Theme</option>
           <option value={SETTINGS_PATH}>Settings</option>
           <option value={RENDERING_PATH}>Rendering</option>
           <option value={SUCCESS_PATH}>Success</option>

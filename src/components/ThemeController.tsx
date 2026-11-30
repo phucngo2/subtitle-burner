@@ -7,7 +7,7 @@ export const ThemeController: Component<{}> = () => {
   return (
     <div class="w-full flex flex-col gap-3">
       <span class="field-label">Appearance</span>
-      <div class="grid grid-cols-4 gap-3 max-h-80 overflow-y-auto p-1">
+      <div class="grid grid-cols-4 gap-3 p-1">
         <For each={THEMES}>
           {(theme) => (
             <button

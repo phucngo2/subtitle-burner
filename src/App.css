@@ -259,29 +259,6 @@ body::after {
   opacity: 0.55;
 }
 
-/* ---------- Misc components ---------- */
-.tabs-box {
-  --tabs-padding: 0.25rem;
-  --tab-height: 2rem;
-  padding: var(--tabs-padding);
-  background: var(--glass-bg-soft);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-field);
-  box-shadow: none;
-}
-.tabs-box .tab {
-  /* Same radius as the bar: the theme's own radius can be small, so subtracting the padding would make the tab look square */
-  border-radius: var(--radius-field);
-  transition: background 0.2s ease;
-}
-.tabs-box .tab.tab-active {
-  background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
-  border: 1px solid var(--glass-border);
-  box-shadow: none;
-}
-
 /* ---------- Floating tab bar ---------- */
 .floating-tabs {
   /* Distance from the bar's outer edge to the tabs: padding + 1px border */

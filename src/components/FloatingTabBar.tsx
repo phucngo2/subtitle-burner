@@ -1,10 +1,11 @@
-import { HOME_PATH, SETTINGS_PATH } from "@/config/routes.config";
+import { HOME_PATH, SETTINGS_PATH, THEME_PATH } from "@/config/routes.config";
 import { useLocation, useNavigate } from "@solidjs/router";
-import { CogIcon, HomeIcon } from "lucide-solid";
+import { CogIcon, HomeIcon, PaletteIcon } from "lucide-solid";
 import { Component, For, Show } from "solid-js";
 
 const TABS = [
   { path: HOME_PATH, label: "Home", Icon: HomeIcon },
+  { path: THEME_PATH, label: "Theme", Icon: PaletteIcon },
   { path: SETTINGS_PATH, label: "Settings", Icon: CogIcon },
 ];
 
