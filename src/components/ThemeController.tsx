@@ -6,7 +6,7 @@ import { Component, For } from "solid-js";
 export const ThemeController: Component<{}> = () => {
   return (
     <div class="w-full flex flex-col gap-3">
-      <span class="label-text tracking-wide opacity-70">
+      <span class="label-text tracking-wide">
         Appearance
       </span>
       <div class="grid grid-cols-4 gap-3 max-h-80 overflow-y-auto p-1">
@@ -20,7 +20,7 @@ export const ThemeController: Component<{}> = () => {
             >
               <div
                 data-theme={theme}
-                class="w-full rounded-lg bg-base-100 p-2 flex flex-col gap-1.5 border-2"
+                class="w-full rounded-box bg-base-100 p-2 flex flex-col gap-1.5 border-2"
                 classList={{
                   "border-primary": appTheme() === theme,
                   "border-base-content/20": appTheme() !== theme,
