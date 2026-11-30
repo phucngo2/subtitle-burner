@@ -284,6 +284,8 @@ body::after {
 
 /* ---------- Floating tab bar ---------- */
 .floating-tabs {
+  /* Distance from the bar's outer edge to the tabs: padding + 1px border */
+  --tabs-inset: calc(0.25rem + 1px);
   position: fixed;
   left: 50%;
   bottom: 1rem;
@@ -317,7 +319,8 @@ body::after {
   cursor: pointer;
   color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
   border: 1px solid transparent;
-  border-radius: var(--radius-box);
+  /* Concentric with the bar so the corners follow the theme's radius */
+  border-radius: max(0px, calc(var(--radius-box) - var(--tabs-inset)));
   transition:
     background 0.2s ease,
     color 0.2s ease;
@@ -335,6 +338,21 @@ body::after {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   color: var(--color-base-content);
+}
+.modal-box {
+  background: color-mix(in oklab, var(--color-base-100) 82%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  backdrop-filter: blur(32px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-box);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+/* A badge inside an input follows the input's corner radius rather than DaisyUI's selector radius */
+.input .badge {
+  border-radius: var(--radius-field);
 }
 
 /* Progress bars are built from divs: a native <progress> can't round its fill consistently across webviews */

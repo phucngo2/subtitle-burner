@@ -24,6 +24,7 @@ import {
   PREVIEW_OUTPUT,
   PREVIEW_VERSION,
   previewProgress,
+  setOutputExists,
   setRenderOutcome,
 } from "./tauri-core";
 
@@ -111,6 +112,18 @@ export default function PreviewControls() {
         >
           <option value="success">Success</option>
           <option value="error">Error</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        Output file
+        <select
+          class="select select-sm"
+          onChange={(event) =>
+            setOutputExists(event.currentTarget.value === "exists")
+          }
+        >
+          <option value="new">Does not exist</option>
+          <option value="exists">Already exists</option>
         </select>
       </label>
     </aside>

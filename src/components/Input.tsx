@@ -1,5 +1,5 @@
 import { AnyFieldApi } from "@tanstack/solid-form";
-import { Component, JSXElement, Show } from "solid-js";
+import { Component, createUniqueId, JSXElement, Show } from "solid-js";
 
 interface Props {
   label: string;
@@ -9,9 +9,12 @@ interface Props {
   Icon?: JSXElement;
   placeholder?: string;
   badge?: string;
+  helper?: string;
 }
 
 export const Input: Component<Props> = (props) => {
+  const helperId = createUniqueId();
+
   return (
     <label class="w-full flex flex-col gap-2 py-2">
       {/* Top Label */}
@@ -38,6 +41,8 @@ export const Input: Component<Props> = (props) => {
           value={props.field().state.value}
           placeholder={props.placeholder ?? `Enter ${props.label}`}
           name={props.field().name}
+          aria-label={props.label}
+          aria-describedby={props.helper ? helperId : undefined}
           onInput={(e) => props.field().handleChange(e.currentTarget.value)}
           onBlur={() => props.field().handleBlur()}
         />
@@ -45,6 +50,12 @@ export const Input: Component<Props> = (props) => {
           <span class="badge badge-neutral">{props.badge}</span>
         </Show>
       </div>
+
+      <Show when={props.helper}>
+        <div id={helperId} class="field-hint">
+          {props.helper}
+        </div>
+      </Show>
 
       {/* Bottom Label - Validation message */}
       <Show

@@ -7,19 +7,32 @@ export const formatSubtitleFilePath = (subtitleFilePath?: string | null) => {
 export const generateVideoExtension = (videoInputPath?: string | null) =>
   videoInputPath ? videoInputPath.split(".").pop() || "" : "";
 
+const splitFilePath = (filePath: string) => {
+  const lastSeparator = Math.max(
+    filePath.lastIndexOf("\\"),
+    filePath.lastIndexOf("/"),
+  );
+  // Keeps the trailing separator so the original style (\ or /) is preserved
+  const folder = filePath.slice(0, lastSeparator + 1);
+  const fileName = filePath.slice(lastSeparator + 1);
+  const dotIndex = fileName.lastIndexOf(".");
+  return dotIndex > 0
+    ? {
+        folder,
+        name: fileName.slice(0, dotIndex),
+        extension: fileName.slice(dotIndex + 1),
+      }
+    : { folder, name: fileName, extension: "" };
+};
+
 export const generateVideoOutputPath = (
   videoInputPath?: string | null,
   videoOutputPath?: string | null,
 ) => {
   if (!videoInputPath) return "";
-  let videoExtension = generateVideoExtension(videoInputPath);
-
-  if (videoOutputPath) {
-    const folder = videoInputPath.split("\\").slice(0, -1).join("\\");
-    return `${folder}\\${videoOutputPath}.${videoExtension}`;
-  }
-
-  return `${videoInputPath}_muxed.${videoExtension}`;
+  const { folder, name, extension } = splitFilePath(videoInputPath);
+  const outputName = videoOutputPath || `${name}_muxed`;
+  return `${folder}${outputName}${extension ? `.${extension}` : ""}`;
 };
 
 export const getFolderPath = (filePath: string) => {

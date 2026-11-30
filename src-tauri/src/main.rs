@@ -16,7 +16,8 @@ fn main() {
             commands::ffmpeg_commands::get_ffmpeg_version,
             commands::ffmpeg_commands::download_ffmpeg,
             commands::ffmpeg_commands::uninstall_ffmpeg,
-            commands::file_commands::open_file
+            commands::file_commands::open_file,
+            commands::file_commands::file_exists
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
