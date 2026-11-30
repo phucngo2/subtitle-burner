@@ -15,7 +15,7 @@
         "label": "main",
         "title": "Subtitle Burner",
         "width": 768,
-        "height": 1024,
+        "height": 720,
         "minWidth": 360,
         "maximizable": true,
         "resizable": true
