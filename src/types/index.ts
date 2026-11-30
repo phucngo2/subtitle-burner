@@ -10,6 +10,7 @@ export interface IVideoRenderProgressInfo {
   frame: number;
   size_kb: number;
   speed: number;
+  percent?: number | null;
   time: string;
 }
 

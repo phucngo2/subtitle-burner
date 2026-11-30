@@ -35,6 +35,7 @@ export function previewProgress(step: number) {
     size_kb: step * 1500,
     speed: 1.2,
     time: `00:00:${String(step * 5).padStart(2, "0")}`,
+    percent: Math.min(100, step * 20),
   });
 }
 

@@ -1,4 +1,5 @@
 use ffmpeg_sidecar::command::FfmpegCommand;
+use ffmpeg_sidecar::event::FfmpegEvent;
 use ffmpeg_sidecar::download::{auto_download_with_progress, FfmpegDownloadProgressEvent};
 use ffmpeg_sidecar::version::ffmpeg_version;
 use std::thread;
@@ -21,6 +22,7 @@ struct DownloadProgress {
 #[tauri::command]
 pub fn render(render_info: RenderInfo, app_handle: AppHandle) {
     thread::spawn(move || {
+        let mut total_secs: f64 = 0.0;
         let result: Result<(), std::io::Error> = FfmpegCommand::new()
             .args([
                 "-y",
@@ -34,16 +36,24 @@ pub fn render(render_info: RenderInfo, app_handle: AppHandle) {
             .unwrap()
             .iter()
             .unwrap()
-            .filter_progress()
-            .map(|progress: ffmpeg_sidecar::event::FfmpegProgress| {
-                RenderProgress::new(
+            .filter_map(|event| match event {
+                FfmpegEvent::ParsedDuration(duration) => {
+                    // Only the first input's duration is used for the percentage
+                    if total_secs == 0.0 {
+                        total_secs = duration.duration;
+                    }
+                    None
+                }
+                FfmpegEvent::Progress(progress) => Some(RenderProgress::new(
                     progress.bitrate_kbps,
                     progress.fps,
                     progress.frame,
                     progress.size_kb,
                     progress.speed,
                     progress.time,
-                )
+                    total_secs,
+                )),
+                _ => None,
             })
             .try_for_each(|progress: RenderProgress| {
                 app_handle
@@ -86,6 +96,7 @@ pub fn render(render_info: RenderInfo, app_handle: AppHandle) {
 #[tauri::command]
 pub fn render_without_subtitles(render_info: RenderInfo, app_handle: AppHandle) {
     thread::spawn(move || {
+        let mut total_secs: f64 = 0.0;
         let result: Result<(), std::io::Error> = FfmpegCommand::new()
             .args([
                 "-y",
@@ -97,16 +108,24 @@ pub fn render_without_subtitles(render_info: RenderInfo, app_handle: AppHandle) 
             .unwrap()
             .iter()
             .unwrap()
-            .filter_progress()
-            .map(|progress: ffmpeg_sidecar::event::FfmpegProgress| {
-                RenderProgress::new(
+            .filter_map(|event| match event {
+                FfmpegEvent::ParsedDuration(duration) => {
+                    // Only the first input's duration is used for the percentage
+                    if total_secs == 0.0 {
+                        total_secs = duration.duration;
+                    }
+                    None
+                }
+                FfmpegEvent::Progress(progress) => Some(RenderProgress::new(
                     progress.bitrate_kbps,
                     progress.fps,
                     progress.frame,
                     progress.size_kb,
                     progress.speed,
                     progress.time,
-                )
+                    total_secs,
+                )),
+                _ => None,
             })
             .try_for_each(|progress: RenderProgress| {
                 app_handle

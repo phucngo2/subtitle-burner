@@ -365,14 +365,15 @@ body::after {
   width: 35%;
   border-radius: var(--track-inner-radius);
   background: currentColor;
-  animation: indeterminate-slide 1.6s ease-in-out infinite;
+  animation: indeterminate-slide 1.4s ease-in-out infinite alternate;
 }
+/* The block is 35% of the track, so its own width x 1.857 is the remaining 65% of travel */
 @keyframes indeterminate-slide {
   from {
-    transform: translateX(-100%);
+    transform: translateX(0);
   }
   to {
-    transform: translateX(285%);
+    transform: translateX(185.7%);
   }
 }
 

@@ -6,6 +6,7 @@ import {
   ffmpegTotalMb,
 } from "@/signals/ffmpeg-info.signal";
 import { Component, Match, Switch } from "solid-js";
+import { ProgressBar } from "./ProgressBar";
 
 export const FFmpegMessage: Component<{}> = () => {
   return (
@@ -42,18 +43,11 @@ export const FFmpegMessage: Component<{}> = () => {
                 {ffmpegTotalMb().toFixed(1)} MB 🚀 {ffmpegDownloadProgress()}%
               </div>
             </div>
-            <div
-              class="progress-track text-secondary"
-              role="progressbar"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow={ffmpegDownloadProgress()}
-            >
-              <div
-                class="progress-fill"
-                style={{ width: `${ffmpegDownloadProgress()}%` }}
-              ></div>
-            </div>
+            <ProgressBar
+              value={ffmpegDownloadProgress()}
+              label="FFmpeg download"
+              colorClass="text-secondary"
+            />
           </div>
         </Match>
         <Match when={ffmpegState() == FFMPEG_STATE.INSTALLED}>
