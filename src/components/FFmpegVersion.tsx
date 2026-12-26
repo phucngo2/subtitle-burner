@@ -58,31 +58,31 @@ export const FFmpegVersion: Component<{}> = () => {
 
         <Switch
           fallback={
-            <button class="btn btn-secondary" onClick={handleInstall}>
+            <button class="btn" onClick={handleInstall}>
               Install
             </button>
           }
         >
           <Match when={ffmpegState() == FFMPEG_STATE.CHECKING}>
-            <button class="btn btn-secondary" disabled>
+            <button class="btn" disabled>
               <span class="loading loading-spinner loading-md"></span>
               Checking
             </button>
           </Match>
           <Match when={ffmpegState() == FFMPEG_STATE.INSTALLING}>
-            <button class="btn btn-secondary" disabled>
+            <button class="btn" disabled>
               <span class="loading loading-spinner loading-md"></span>
               Installing
             </button>
           </Match>
           <Match when={ffmpegState() == FFMPEG_STATE.UNINSTALLING}>
-            <button class="btn btn-error" disabled>
+            <button class="btn btn-soft btn-error" disabled>
               <span class="loading loading-spinner loading-md"></span>
               Uninstalling
             </button>
           </Match>
           <Match when={ffmpegState() == FFMPEG_STATE.INSTALLED}>
-            <span class="btn btn-success pointer-events-none" aria-disabled="true">
+            <span class="btn btn-soft btn-success pointer-events-none" aria-disabled="true">
               <CheckIcon size={18} />
               Installed
             </span>

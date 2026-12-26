@@ -28,11 +28,11 @@ const Success: Component<{}> = () => {
 
   return (
     <div class="w-full flex flex-col items-center gap-8">
-      <Header title="🔥 Result 🔥" />
+      <Header title="Result" />
       <div class="w-full flex flex-col items-center">
-        <div class="text-success flex flex-col items-center gap-4 glass-card p-8 pb-12 w-full">
-          <CircleCheckBigIcon class="result-icon" size={48} strokeWidth={2} />
-          <Header title="Success!" plain />
+        <div class="flex flex-col items-center gap-4 surface-card p-8 pb-12 w-full">
+          <CircleCheckBigIcon class="result-icon text-success" size={48} strokeWidth={2} />
+          <Header title="Success!" />
           <Show when={outputFilePath}>
             <PathChip path={outputFilePath!} />
           </Show>
@@ -42,11 +42,11 @@ const Success: Component<{}> = () => {
             <HomeIcon />
             <span>Home</span>
           </button>
-          <button class="btn btn-info" onClick={openFileLocation}>
+          <button class="btn" onClick={openFileLocation}>
             <FolderSearch />
             <span>File Location</span>
           </button>
-          <button class="btn btn-secondary" onClick={openFile}>
+          <button class="btn" onClick={openFile}>
             <FileIcon />
             <span>Open File</span>
           </button>

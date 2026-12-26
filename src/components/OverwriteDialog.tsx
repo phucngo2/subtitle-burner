@@ -39,7 +39,7 @@ export const OverwriteDialog: Component<Props> = (props) => {
 
         <button
           type="button"
-          class="btn btn-sm btn-info min-w-0 flex-1 sm:flex-none"
+          class="btn btn-sm min-w-0 flex-1 sm:flex-none"
           onClick={openFileLocation}
         >
           <FolderSearch size={16} class="shrink-0" />
@@ -48,7 +48,7 @@ export const OverwriteDialog: Component<Props> = (props) => {
 
         <button
           type="button"
-          class="btn btn-sm btn-secondary min-w-0 flex-1 sm:flex-none"
+          class="btn btn-sm min-w-0 flex-1 sm:flex-none"
           onClick={openFile}
         >
           <FileIcon size={16} class="shrink-0" />

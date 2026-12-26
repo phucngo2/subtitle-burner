@@ -5,7 +5,7 @@ import { ERROR_PATH, HOME_PATH, SUCCESS_PATH } from "@/config/routes.config";
 import { useInvokeCancelRenderEvent } from "@/events/use-invoke-cancel-render.event";
 import { useListenRenderResult } from "@/events/use-listen-render-result.event";
 import { useNavigate } from "@solidjs/router";
-import { CircleXIcon, OctagonXIcon } from "lucide-solid";
+import { CircleXIcon, FilmIcon, OctagonXIcon } from "lucide-solid";
 import { Component, createSignal, Show } from "solid-js";
 
 const RenderProgress: Component<{}> = () => {
@@ -49,9 +49,9 @@ const RenderProgress: Component<{}> = () => {
 
   return (
     <div class="flex flex-col items-center gap-8">
-      <Header title="Rendering" suffix={<WaveDots />} />
+      <Header title="Rendering" icon={<FilmIcon size={24} />} suffix={<WaveDots />} />
       <RenderProgressInfo />
-      <button type="button" class="btn btn-error" onClick={openConfirm}>
+      <button type="button" class="btn btn-soft btn-error" onClick={openConfirm}>
         <CircleXIcon size={16} />
         <span>Cancel Rendering</span>
       </button>

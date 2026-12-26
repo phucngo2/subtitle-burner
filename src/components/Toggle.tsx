@@ -24,7 +24,7 @@ export const Toggle: Component<Props> = (props) => {
         type="checkbox"
         role="switch"
         aria-label={props.label}
-        class="toggle toggle-primary shrink-0"
+        class="toggle shrink-0"
         checked={props.checked}
         onChange={(e) => props.onChange(e.currentTarget.checked)}
       />

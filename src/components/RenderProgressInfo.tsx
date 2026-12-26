@@ -68,7 +68,7 @@ export const RenderProgressInfo: Component<{}> = () => {
 
   return (
     <div class="w-full flex flex-col gap-4">
-      <div class="glass-card w-full p-4 flex flex-col gap-3">
+      <div class="surface-card w-full p-4 flex flex-col gap-3">
         <div class="flex items-baseline justify-between gap-4">
           <h2 class="text-lg font-semibold">Rendering progress</h2>
           <span class="text-2xl font-semibold text-primary tabular">
@@ -85,7 +85,7 @@ export const RenderProgressInfo: Component<{}> = () => {
       <div class="w-full grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-6">
         <For each={metrics()}>
           {(metric) => (
-            <div class="glass-card p-4 flex flex-col gap-2 min-w-0">
+            <div class="surface-card p-4 flex flex-col gap-2 min-w-0">
               <div class="flex items-center gap-2 text-sm text-base-content/70">
                 <metric.Icon size={16} class="shrink-0" />
                 <span class="truncate">{metric.label}</span>

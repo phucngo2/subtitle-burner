@@ -12,11 +12,11 @@ const Error: Component<{}> = () => {
 
   return (
     <div class="flex flex-col items-center gap-8">
-      <Header title="😥 Oops... 🍌" />
+      <Header title="Oops..." />
       <div class="w-full flex flex-col items-center">
-        <div class="text-error flex flex-col items-center gap-4 glass-card p-8 pb-12 w-full">
-          <CircleXIcon class="result-icon" size={48} strokeWidth={2} />
-          <Header title="Failed!" plain />
+        <div class="flex flex-col items-center gap-4 surface-card p-8 pb-12 w-full">
+          <CircleXIcon class="result-icon text-error" size={48} strokeWidth={2} />
+          <Header title="Failed!" />
         </div>
         <button class="btn btn-floating -mt-5 relative" onClick={handleBackToHome}>
           <HomeIcon />
