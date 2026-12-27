@@ -1,7 +1,7 @@
 import { Header } from "@/components";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PathChip } from "@/components/PathChip";
-import { PreviewFramePanel } from "@/components/PreviewFramePanel";
+import { RenderFramePreview } from "@/components/RenderFramePreview";
 import {
   initialRenderProgress,
   RenderProgressInfo,
@@ -17,6 +17,7 @@ import { useInvokeRenderEvent } from "@/events/use-invoke-render.event";
 import { useOpenOutputPath } from "@/hooks";
 import { showPreviewFrame } from "@/signals/show-preview-frame.signal";
 import { getRenderRequest } from "@/utils/render-window";
+import { parseFfmpegTime } from "@/utils";
 import { IVideoRenderProgressInfo } from "@/types";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listen, UnlistenFn } from "@tauri-apps/api/event";
@@ -115,10 +116,11 @@ const RenderProgress: Component<{}> = () => {
         <RenderProgressInfo progress={progress()} />
         <Show when={showPreviewFrame()}>
           <div class="w-full max-w-3xl">
-            <PreviewFramePanel
+            <RenderFramePreview
               inputVideo={request.inputVideo}
               subtitleFile={request.subtitleFile}
-              disabled={false}
+              seconds={parseFfmpegTime(progress().time)}
+              percent={progress().percent}
             />
           </div>
         </Show>

@@ -5,7 +5,6 @@ import {
 } from "@/config/file-extensions.config";
 import { DEV_AUTO_FILL_EVENT } from "@/config/events.config";
 import { OverwriteDialog } from "@/components/OverwriteDialog";
-import { PreviewFramePanel } from "@/components/PreviewFramePanel";
 import { useInvokeFileExistsEvent } from "@/events/use-invoke-file-exists.event";
 import { useInvokeOpenFileEvent } from "@/events/use-invoke-open-file.event";
 import { useInvokeOutputPreviewEvent } from "@/events/use-invoke-output-preview.event";
@@ -15,7 +14,6 @@ import { ffmpegVersion } from "@/signals/ffmpeg-info.signal";
 import { allowFileDrop } from "@/signals/allow-file-drop.signal";
 import { overwriteOutput } from "@/signals/overwrite.signal";
 import { outputNameTemplate } from "@/signals/output-name-template.signal";
-import { showPreviewFrame } from "@/signals/show-preview-frame.signal";
 import { IVideoRenderRequest } from "@/types";
 import { openRenderWindow } from "@/utils/render-window";
 import {
@@ -239,15 +237,6 @@ export const RenderForm: Component<{}> = () => {
           />
         )}
       </form.Field>
-      <Show when={showPreviewFrame()}>
-        <div class="w-full mt-3.5">
-          <PreviewFramePanel
-            inputVideo={inputVideo()}
-            subtitleFile={subtitleFile()}
-            disabled={!ffmpegVersion()}
-          />
-        </div>
-      </Show>
       <div class="w-full flex flex-row flex-wrap items-center justify-center gap-4 mt-3.5">
         <Button
           type="button"
