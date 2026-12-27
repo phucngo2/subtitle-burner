@@ -2,8 +2,9 @@ import {
   INVOKE_RENDER_EVENT,
   INVOKE_RENDER_EVENT_WITHOUT_SUBTITLES,
 } from "@/config/events.config";
+import { buildRenderInfo } from "@/events/build-render-info";
 import { IVideoRenderRequest } from "@/types";
-import { formatSubtitleFilePath, generateVideoOutputPath } from "@/utils";
+import { generateVideoOutputPath } from "@/utils";
 import { invoke } from "@tauri-apps/api/core";
 
 export const useInvokeRenderEvent = () => {
@@ -12,14 +13,11 @@ export const useInvokeRenderEvent = () => {
       ? INVOKE_RENDER_EVENT
       : INVOKE_RENDER_EVENT_WITHOUT_SUBTITLES;
     invoke(renderEvent, {
-      renderInfo: {
-        input_video: request.inputVideo,
-        subtitles_file: formatSubtitleFilePath(request.subtitleFile),
-        output_video: generateVideoOutputPath(
-          request.inputVideo,
-          request.outputVideo,
-        ),
-      },
+      renderInfo: buildRenderInfo(
+        request.inputVideo,
+        request.subtitleFile,
+        generateVideoOutputPath(request.inputVideo, request.outputVideo),
+      ),
     });
   };
 };

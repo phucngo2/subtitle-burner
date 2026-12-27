@@ -10,6 +10,10 @@ export const INVOKE_FFMPEG_VERSION_EVENT = "get_ffmpeg_version";
 export const INVOKE_FFMPEG_DOWNLOAD_EVENT = "download_ffmpeg";
 export const INVOKE_CHECK_APP_UPDATE = "check_app_update";
 export const INVOKE_INSTALL_APP_UPDATE = "install_app_update";
+export const INVOKE_PREVIEW_FRAME_EVENT = "preview_frame";
+export const INVOKE_OUTPUT_PREVIEW_EVENT = "render_output_preview";
+export const INVOKE_SUBTITLE_ENCODING_EVENT = "detect_subtitle_encoding";
+export const INVOKE_VIDEO_ENCODERS_EVENT = "get_video_encoders";
 // Listen
 export const APP_UPDATE_PROGRESS_EVENT = "app-update-progress-event";
 export const RENDERING_EVENT = "rendering-event";

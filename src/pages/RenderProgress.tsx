@@ -1,9 +1,12 @@
 import { Header, RenderProgressInfo } from "@/components";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { PreviewFramePanel } from "@/components/PreviewFramePanel";
 import { WaveDots } from "@/components/WaveDots";
 import { ERROR_PATH, HOME_PATH, SUCCESS_PATH } from "@/config/routes.config";
 import { useInvokeCancelRenderEvent } from "@/events/use-invoke-cancel-render.event";
 import { useListenRenderResult } from "@/events/use-listen-render-result.event";
+import { renderInputs } from "@/signals/render-inputs.signal";
+import { showPreviewFrame } from "@/signals/show-preview-frame.signal";
 import { useNavigate } from "@solidjs/router";
 import { CircleXIcon, FilmIcon, OctagonXIcon } from "lucide-solid";
 import { Component, createSignal, Show } from "solid-js";
@@ -24,8 +27,13 @@ const RenderProgress: Component<{}> = () => {
         },
       });
     },
-    onError(_) {
-      navigate(ERROR_PATH);
+    onError(event) {
+      const message = typeof event.payload === "string" ? event.payload : "";
+      navigate(ERROR_PATH, {
+        state: {
+          message,
+        },
+      });
     },
   });
 
@@ -51,6 +59,16 @@ const RenderProgress: Component<{}> = () => {
     <div class="flex flex-col items-center gap-8">
       <Header title="Rendering" icon={<FilmIcon size={24} />} suffix={<WaveDots />} />
       <RenderProgressInfo />
+      <Show when={showPreviewFrame() && renderInputs().inputVideo}>
+        <div class="w-full max-w-3xl">
+          <PreviewFramePanel
+            inputVideo={renderInputs().inputVideo}
+            subtitleFile={renderInputs().subtitleFile}
+            disabled={false}
+          />
+        </div>
+      </Show>
+
       <button type="button" class="btn btn-soft btn-error" onClick={openConfirm}>
         <CircleXIcon size={16} />
         <span>Cancel Rendering</span>

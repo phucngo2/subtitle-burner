@@ -1,8 +1,24 @@
 import { DEFAULT_OUTPUT_NAME_TEMPLATE } from "@/config/output-name.config";
+import {
+  AUDIO_OPTIONS,
+  VIDEO_ENCODER_OPTIONS,
+} from "@/config/render-options.config";
 import { Toggle } from "@/components/Toggle";
 import { FFmpegVersion } from "@/components/FFmpegVersion";
 import { ThemeController } from "@/components/ThemeController";
+import { useInvokeVideoEncodersEvent } from "@/events/use-invoke-video-encoders.event";
+import { ffmpegVersion } from "@/signals/ffmpeg-info.signal";
 import { allowFileDrop, setAllowFileDrop } from "@/signals/allow-file-drop.signal";
+import {
+  setShowPreviewFrame,
+  showPreviewFrame,
+} from "@/signals/show-preview-frame.signal";
+import {
+  audioOption,
+  setAudioOption,
+  setVideoEncoder,
+  videoEncoder,
+} from "@/signals/render-options.signal";
 import {
   autoCheckUpdate,
   availableUpdate,
@@ -31,11 +47,13 @@ import {
   RefreshCwIcon,
   ReplaceIcon,
   SaveIcon,
+  VolumeIcon,
   XIcon,
 } from "lucide-solid";
 import {
   Component,
   createEffect,
+  createResource,
   createSignal,
   createUniqueId,
   For,
@@ -55,8 +73,28 @@ export const SettingsDialog: Component<{}> = () => {
   let dialogRef!: HTMLDialogElement;
   const titleId = createUniqueId();
   const templateId = createUniqueId();
+  const encoderId = createUniqueId();
+  const audioId = createUniqueId();
+  const invokeVideoEncoders = useInvokeVideoEncodersEvent();
   const [appVersion, setAppVersion] = createSignal("");
   const [activeTab, setActiveTab] = createSignal<SettingsTab>("render");
+
+  // Re-reads the encoders each time Settings opens once FFmpeg is installed
+  const [encoders] = createResource(
+    () => (settingsOpen() && ffmpegVersion() ? true : undefined),
+    () => invokeVideoEncoders(),
+  );
+
+  // Null until the list is known; encoders missing from the list are disabled
+  const availableEncoders = () =>
+    encoders.state === "ready" ? new Set(encoders()) : null;
+
+  const encoderHint = () => {
+    if (!ffmpegVersion()) return "Install FFmpeg to see the available encoders";
+    if (encoders.loading) return "Checking available encoders...";
+    if (encoders.error) return "Could not read the encoders from FFmpeg";
+    return "Encoders that FFmpeg does not support on this system are disabled";
+  };
 
   onMount(() => {
     getVersion().then(setAppVersion);
@@ -150,6 +188,13 @@ export const SettingsDialog: Component<{}> = () => {
                 checked={allowFileDrop()}
                 onChange={setAllowFileDrop}
               />
+              <Toggle
+                label="Show preview frame"
+                hint="Show a frame preview panel on the render screen"
+                Icon={<FilmIcon size={20} />}
+                checked={showPreviewFrame()}
+                onChange={setShowPreviewFrame}
+              />
               <div class="w-full flex flex-col gap-2 py-2">
                 <div class="flex items-center gap-3 min-w-0">
                   <SaveIcon size={20} />
@@ -175,6 +220,70 @@ export const SettingsDialog: Component<{}> = () => {
                     )
                   }
                 />
+              </div>
+              <div class="w-full flex flex-col gap-2 py-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <FilmIcon size={20} />
+                  <div class="flex flex-col min-w-0">
+                    <label for={encoderId} class="field-label">
+                      Video encoder
+                    </label>
+                    <span class="field-hint">{encoderHint()}</span>
+                  </div>
+                </div>
+                <select
+                  id={encoderId}
+                  class="select w-full"
+                  onChange={(e) => setVideoEncoder(e.currentTarget.value)}
+                >
+                  <For each={VIDEO_ENCODER_OPTIONS}>
+                    {(option) => {
+                      const available = () =>
+                        !availableEncoders() ||
+                        availableEncoders()!.has(option.id);
+                      return (
+                        <option
+                          value={option.id}
+                          selected={videoEncoder() === option.id}
+                          disabled={!available()}
+                        >
+                          {available()
+                            ? option.label
+                            : `${option.label} (unavailable)`}
+                        </option>
+                      );
+                    }}
+                  </For>
+                </select>
+              </div>
+              <div class="w-full flex flex-col gap-2 py-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <VolumeIcon size={20} />
+                  <div class="flex flex-col min-w-0">
+                    <label for={audioId} class="field-label">
+                      Audio
+                    </label>
+                    <span class="field-hint">
+                      Copy keeps the original audio, which can fail in MP4 with some codecs
+                    </span>
+                  </div>
+                </div>
+                <select
+                  id={audioId}
+                  class="select w-full"
+                  onChange={(e) => setAudioOption(e.currentTarget.value)}
+                >
+                  <For each={AUDIO_OPTIONS}>
+                    {(option) => (
+                      <option
+                        value={option.id}
+                        selected={audioOption() === option.id}
+                      >
+                        {option.label}
+                      </option>
+                    )}
+                  </For>
+                </select>
               </div>
             </div>
           </Show>

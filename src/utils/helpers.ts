@@ -3,12 +3,6 @@ import {
   OUTPUT_NAME_PLACEHOLDER,
 } from "@/config/output-name.config";
 
-export const formatSubtitleFilePath = (subtitleFilePath?: string | null) => {
-  if (!subtitleFilePath) return "";
-  // Example subtitle path: E\\:\\\\test.srt
-  return subtitleFilePath.replace(/\\/g, "\\\\").replace(/:/g, "\\:");
-};
-
 export const generateVideoExtension = (videoInputPath?: string | null) =>
   videoInputPath ? videoInputPath.split(".").pop() || "" : "";
 

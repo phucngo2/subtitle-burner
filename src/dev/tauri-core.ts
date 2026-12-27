@@ -11,8 +11,12 @@ import {
   INVOKE_FFMPEG_VERSION_EVENT,
   INVOKE_FILE_EXISTS_EVENT,
   INVOKE_OPEN_FILE_EVENT,
+  INVOKE_OUTPUT_PREVIEW_EVENT,
+  INVOKE_PREVIEW_FRAME_EVENT,
   INVOKE_RENDER_EVENT,
   INVOKE_RENDER_EVENT_WITHOUT_SUBTITLES,
+  INVOKE_SUBTITLE_ENCODING_EVENT,
+  INVOKE_VIDEO_ENCODERS_EVENT,
   RENDER_CANCELLED_EVENT,
   RENDER_ERROR_EVENT,
   RENDER_SUCCESS_EVENT,
@@ -147,6 +151,17 @@ export async function invoke(command: string, args?: Record<string, unknown>) {
         `UI preview: no file was opened.\n${String(args?.filePath ?? "")}`,
       );
       return;
+    case INVOKE_VIDEO_ENCODERS_EVENT:
+      // Pretends only the software encoders and NVENC are built into FFmpeg
+      return ["auto", "libx264", "libx265", "libsvtav1", "h264_nvenc"];
+    case INVOKE_SUBTITLE_ENCODING_EVENT:
+      return "windows-1252";
+    case INVOKE_PREVIEW_FRAME_EVENT:
+      return `data:image/svg+xml;utf8,${encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#1d232a"/><text x="320" y="190" font-size="28" fill="#a6adba" text-anchor="middle">UI preview: frame</text></svg>',
+      )}`;
+    case INVOKE_OUTPUT_PREVIEW_EVENT:
+      return "C:\\Preview\\subtitle-burner-preview.mp4";
     default:
       throw new Error(`UI preview does not implement Tauri command: ${command}`);
   }

@@ -17,3 +17,7 @@ export interface IVideoRenderProgressInfo {
 export interface ISuccessState {
   outputFilePath: string;
 }
+
+export interface IErrorState {
+  message?: string;
+}

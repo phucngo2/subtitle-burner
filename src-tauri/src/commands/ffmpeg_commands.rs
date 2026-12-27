@@ -14,6 +14,10 @@ use crate::models::{
     render_info::RenderInfo, render_progress::RenderProgress, render_state::RenderState,
 };
 use crate::utils::consts;
+use crate::utils::ffmpeg_args::{
+    available_video_encoders, encoder_args, ensure_subtitles_filter,
+};
+use crate::utils::subtitle_encoding::{subtitles_filter, TempFile};
 
 #[derive(Serialize, Clone)]
 struct DownloadProgress {
@@ -22,20 +26,31 @@ struct DownloadProgress {
     total_mb: f64,
 }
 
-fn emit_render_failure(app_handle: &AppHandle) {
+/// Tells the UI the render failed. An empty message means the reason is not known.
+fn emit_render_failure(app_handle: &AppHandle, message: &str) {
     app_handle
-        .emit_to(
-            consts::MAIN_WINDOW,
-            consts::RENDERING_ERROR_EVENT,
-            "Render Failed!",
-        )
+        .emit_to(consts::MAIN_WINDOW, consts::RENDERING_ERROR_EVENT, message)
         .unwrap_or_else(|err| {
             eprintln!("Failed to emit render failure event: {}", err);
         });
 }
 
-fn run_render(app_handle: AppHandle, args: Vec<String>, output_video: String) {
+fn run_render(
+    app_handle: AppHandle,
+    plan: Result<(Vec<String>, Option<TempFile>), String>,
+    output_video: String,
+) {
     thread::spawn(move || {
+        // The temporary subtitle copy (if any) is deleted when this thread ends
+        let (args, _temp_subtitle) = match plan {
+            Ok(plan) => plan,
+            Err(err) => {
+                eprintln!("Failed to prepare the render: {}", err);
+                emit_render_failure(&app_handle, &err);
+                return;
+            }
+        };
+
         let state = app_handle.state::<RenderState>();
         let mut total_secs: f64 = 0.0;
 
@@ -43,7 +58,7 @@ fn run_render(app_handle: AppHandle, args: Vec<String>, output_video: String) {
             Ok(child) => child,
             Err(err) => {
                 eprintln!("Failed to start ffmpeg: {}", err);
-                emit_render_failure(&app_handle);
+                emit_render_failure(&app_handle, "");
                 return;
             }
         };
@@ -52,7 +67,7 @@ fn run_render(app_handle: AppHandle, args: Vec<String>, output_video: String) {
             Err(err) => {
                 eprintln!("Failed to read ffmpeg output: {}", err);
                 let _ = child.kill();
-                emit_render_failure(&app_handle);
+                emit_render_failure(&app_handle, "");
                 return;
             }
         };
@@ -117,7 +132,7 @@ fn run_render(app_handle: AppHandle, args: Vec<String>, output_video: String) {
 
         if let Err(err) = result {
             eprintln!("Error during rendering: {}", err);
-            emit_render_failure(&app_handle);
+            emit_render_failure(&app_handle, "");
         } else {
             app_handle
                 .emit_to(
@@ -132,28 +147,58 @@ fn run_render(app_handle: AppHandle, args: Vec<String>, output_video: String) {
     });
 }
 
-#[tauri::command]
-pub fn render(render_info: RenderInfo, app_handle: AppHandle) {
-    let args = vec![
+/// Builds the ffmpeg arguments for a render. Non-UTF-8 subtitles are converted to a temporary copy,
+/// which the returned TempFile deletes once the render has finished.
+pub(crate) fn build_render_plan(
+    render_info: &RenderInfo,
+    with_subtitles: bool,
+    clip_seconds: Option<u32>,
+) -> Result<(Vec<String>, Option<TempFile>), String> {
+    let mut args = vec![
         "-y".to_string(),
         "-i".to_string(),
-        render_info.input_video,
-        "-vf".to_string(),
-        format!("subtitles='{}'", render_info.subtitles_file),
-        render_info.output_video.clone(),
+        render_info.input_video.clone(),
     ];
-    run_render(app_handle, args, render_info.output_video);
+    let mut temp_subtitle = None;
+    if with_subtitles {
+        ensure_subtitles_filter()?;
+        let (filter, temp) = subtitles_filter(&render_info.subtitles_file)?;
+        args.push("-vf".to_string());
+        args.push(filter);
+        temp_subtitle = temp;
+    }
+    args.extend(encoder_args(
+        render_info.video_encoder.as_deref(),
+        render_info.audio_option.as_deref(),
+        &render_info.output_video,
+    )?);
+    if let Some(seconds) = clip_seconds {
+        args.push("-t".to_string());
+        args.push(seconds.to_string());
+    }
+    args.push(render_info.output_video.clone());
+    Ok((args, temp_subtitle))
+}
+
+#[tauri::command]
+pub fn render(render_info: RenderInfo, app_handle: AppHandle) {
+    let plan = build_render_plan(&render_info, true, None);
+    run_render(app_handle, plan, render_info.output_video);
 }
 
 #[tauri::command]
 pub fn render_without_subtitles(render_info: RenderInfo, app_handle: AppHandle) {
-    let args = vec![
-        "-y".to_string(),
-        "-i".to_string(),
-        render_info.input_video,
-        render_info.output_video.clone(),
-    ];
-    run_render(app_handle, args, render_info.output_video);
+    let plan = build_render_plan(&render_info, false, None);
+    run_render(app_handle, plan, render_info.output_video);
+}
+
+/// Lists the video encoders supported by the installed FFmpeg (see `VIDEO_ENCODERS`).
+#[tauri::command]
+pub async fn get_video_encoders() -> Result<Vec<String>, String> {
+    let encoders = tauri::async_runtime::spawn_blocking(available_video_encoders)
+        .await
+        .map_err(|err| err.to_string())?;
+    encoders
 }
 
 /// Stops the running render. The render thread deletes the partial output once ffmpeg has exited
