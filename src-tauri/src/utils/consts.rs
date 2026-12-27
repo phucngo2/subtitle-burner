@@ -11,3 +11,5 @@ pub const FFMPEG_DOWNLOAD_PROGRESS_EVENT: &str = "ffmpeg-download-progress-event
 
 pub const FFMPEG_UNINSTALL_SUCCESS_EVENT: &str = "ffmpeg-uninstall-success-event";
 pub const FFMPEG_UNINSTALL_FAILED_EVENT: &str = "ffmpeg-uninstall-failed-event";
+
+pub const APP_UPDATE_PROGRESS_EVENT: &str = "app-update-progress-event";

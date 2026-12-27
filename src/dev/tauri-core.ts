@@ -1,7 +1,11 @@
+import packageInfo from "../../package.json";
 import {
+  APP_UPDATE_PROGRESS_EVENT,
   FFMPEG_DOWNLOAD_PROGRESS_EVENT,
   FFMPEG_DOWNLOAD_SUCCESS_EVENT,
   FFMPEG_UNINSTALL_SUCCESS_EVENT,
+  INVOKE_CHECK_APP_UPDATE,
+  INVOKE_INSTALL_APP_UPDATE,
   INVOKE_FFMPEG_DOWNLOAD_EVENT,
   INVOKE_CANCEL_RENDER_EVENT,
   INVOKE_FFMPEG_VERSION_EVENT,
@@ -18,9 +22,34 @@ import { emitPreview } from "./tauri-event";
 
 export const PREVIEW_VERSION = "ffmpeg preview";
 export const PREVIEW_OUTPUT = "C:\\Preview\\output.mp4";
+export const PREVIEW_UPDATE = {
+  version: "1.2.0",
+  current_version: packageInfo.version,
+};
 export let renderOutcome: "success" | "error" = "success";
 export let outputExists = false;
+export let updateScenario: "up-to-date" | "available" | "error" = "available";
 let renderTimer: number | undefined;
+
+export function setUpdateScenario(scenario: typeof updateScenario) {
+  updateScenario = scenario;
+}
+
+// Mimics the download progress events the backend emits during install
+function simulateUpdateInstall() {
+  return new Promise<void>((resolve) => {
+    let downloaded = 0;
+    const timer = window.setInterval(() => {
+      downloaded += 20;
+      emitPreview(APP_UPDATE_PROGRESS_EVENT, { downloaded, total: 100 });
+      if (downloaded >= 100) {
+        window.clearInterval(timer);
+        window.alert("UI preview: the app would restart now");
+        resolve();
+      }
+    }, 500);
+  });
+}
 
 export function cancelPreviewRender() {
   window.clearInterval(renderTimer);
@@ -104,6 +133,13 @@ export async function invoke(command: string, args?: Record<string, unknown>) {
       // Simulates ffmpeg exiting and the partial file being deleted
       window.setTimeout(() => emitPreview(RENDER_CANCELLED_EVENT, null), 1500);
       return true;
+    case INVOKE_CHECK_APP_UPDATE:
+      if (updateScenario === "error") {
+        throw new Error("UI preview: update server is unreachable");
+      }
+      return updateScenario === "available" ? PREVIEW_UPDATE : null;
+    case INVOKE_INSTALL_APP_UPDATE:
+      return simulateUpdateInstall();
     case INVOKE_FILE_EXISTS_EVENT:
       return outputExists;
     case INVOKE_OPEN_FILE_EVENT:

@@ -28,11 +28,15 @@
   "plugins": {
     "opener": {
       "requireLiteralLeadingDot": false
+    },
+    "updater": {
+      "pubkey": ""
     }
   },
   "bundle": {
     "active": true,
     "targets": "all",
+    "createUpdaterArtifacts": true,
     "linux": {
       "deb": {
         "depends": ["xdg-desktop-portal", "xdg-desktop-portal-gtk", "zenity"]

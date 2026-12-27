@@ -6,14 +6,16 @@ import {
 import { DEV_AUTO_FILL_EVENT } from "@/config/events.config";
 import { RENDERING_PATH } from "@/config/routes.config";
 import { OverwriteDialog } from "@/components/OverwriteDialog";
-import { Toggle } from "@/components/Toggle";
 import { useInvokeFileExistsEvent } from "@/events/use-invoke-file-exists.event";
 import { useInvokeRenderEvent } from "@/events/use-invoke-render.event";
 import { useListenFileDrop } from "@/events/use-listen-file-drop.event";
 import { ffmpegVersion } from "@/signals/ffmpeg-info.signal";
-import { overwriteOutput, setOverwriteOutput } from "@/signals/overwrite.signal";
+import { allowFileDrop } from "@/signals/allow-file-drop.signal";
+import { overwriteOutput } from "@/signals/overwrite.signal";
+import { outputNameTemplate } from "@/signals/output-name-template.signal";
 import { IVideoRenderRequest } from "@/types";
 import {
+  applyOutputNameTemplate,
   generateVideoExtension,
   generateVideoOutputPath,
   getFileValidator,
@@ -23,7 +25,6 @@ import { createForm } from "@tanstack/solid-form";
 import {
   FileTextIcon,
   PaintbrushIcon,
-  ReplaceIcon,
   RocketIcon,
   SaveIcon,
   VideoIcon,
@@ -56,6 +57,7 @@ export const RenderForm: Component<{}> = () => {
         const outputPath = generateVideoOutputPath(
           value.inputVideo,
           value.outputVideo,
+          outputNameTemplate(),
         );
         if (await invokeFileExistsEvent(outputPath)) {
           setPendingRequest({ ...value });
@@ -74,6 +76,7 @@ export const RenderForm: Component<{}> = () => {
 
   // Fills the first dropped video and subtitle file; other files are ignored
   const handleFileDrop = (paths: string[]) => {
+    if (!allowFileDrop()) return;
     const matches = (extensions: string[]) =>
       paths.find((path) =>
         extensions.includes(generateVideoExtension(path).toLowerCase()),
@@ -85,7 +88,7 @@ export const RenderForm: Component<{}> = () => {
   };
 
   useListenFileDrop({
-    onHover: setIsDropActive,
+    onHover: (hovering) => setIsDropActive(hovering && allowFileDrop()),
     onDrop: handleFileDrop,
   });
 
@@ -111,7 +114,11 @@ export const RenderForm: Component<{}> = () => {
   const pendingOutputPath = () => {
     const request = pendingRequest();
     return request
-      ? generateVideoOutputPath(request.inputVideo, request.outputVideo)
+      ? generateVideoOutputPath(
+          request.inputVideo,
+          request.outputVideo,
+          outputNameTemplate(),
+        )
       : "";
   };
 
@@ -175,17 +182,10 @@ export const RenderForm: Component<{}> = () => {
             Icon={<SaveIcon />}
             badge={extension()}
             placeholder="Enter output file name (Optional)"
-            helper={`If left empty, the output file will be "[Input Filename]_muxed.[Input File Extension]"`}
+            helper={`If left empty, the output file will be "${applyOutputNameTemplate(outputNameTemplate(), "[Input Filename]")}.[Input File Extension]" (template set in Settings)`}
           />
         )}
       </form.Field>
-      <Toggle
-        label="Overwrite existing file"
-        hint="Skip the confirmation when the output file already exists"
-        Icon={<ReplaceIcon size={20} />}
-        checked={overwriteOutput()}
-        onChange={setOverwriteOutput}
-      />
       <div class="w-full flex flex-row items-center justify-center gap-4 mt-3.5">
         <Button
           type="button"

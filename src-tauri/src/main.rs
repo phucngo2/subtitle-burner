@@ -10,6 +10,11 @@ fn main() {
             .manage(models::render_state::RenderState::default())
             .plugin(tauri_plugin_dialog::init())
             .plugin(tauri_plugin_opener::init())
+            .plugin(
+                tauri_plugin_updater::Builder::new()
+                    .pubkey(commands::update_commands::UPDATER_PUBKEY.unwrap_or_default())
+                    .build(),
+            )
             .setup(utils::window::setup_window),
     )
     .run(tauri::generate_context!())

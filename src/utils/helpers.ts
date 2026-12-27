@@ -1,3 +1,8 @@
+import {
+  DEFAULT_OUTPUT_NAME_TEMPLATE,
+  OUTPUT_NAME_PLACEHOLDER,
+} from "@/config/output-name.config";
+
 export const formatSubtitleFilePath = (subtitleFilePath?: string | null) => {
   if (!subtitleFilePath) return "";
   // Example subtitle path: E\\:\\\\test.srt
@@ -25,13 +30,21 @@ export const splitFilePath = (filePath: string) => {
     : { folder, name: fileName, extension: "" };
 };
 
+/** Replaces the {name} placeholder with the input file name. Falls back to the default template when empty. */
+export const applyOutputNameTemplate = (template: string, name: string) =>
+  (template || DEFAULT_OUTPUT_NAME_TEMPLATE)
+    .split(OUTPUT_NAME_PLACEHOLDER)
+    .join(name);
+
 export const generateVideoOutputPath = (
   videoInputPath?: string | null,
   videoOutputPath?: string | null,
+  outputNameTemplate?: string,
 ) => {
   if (!videoInputPath) return "";
   const { folder, name, extension } = splitFilePath(videoInputPath);
-  const outputName = videoOutputPath || `${name}_muxed`;
+  const outputName =
+    videoOutputPath || applyOutputNameTemplate(outputNameTemplate ?? "", name);
   return `${folder}${outputName}${extension ? `.${extension}` : ""}`;
 };
 

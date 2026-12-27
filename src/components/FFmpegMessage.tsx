@@ -20,7 +20,7 @@ export const FFmpegMessage: Component<{}> = () => {
                 <span>FFmpeg is not installed</span>
               </div>
               <div class="field-hint">
-                Please go to the Settings to install FFmpeg!
+                Open Settings (gear icon) to install FFmpeg!
               </div>
             </div>
           </div>

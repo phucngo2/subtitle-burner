@@ -8,7 +8,10 @@ export const INVOKE_FILE_EXISTS_EVENT = "file_exists";
 export const INVOKE_CANCEL_RENDER_EVENT = "cancel_render";
 export const INVOKE_FFMPEG_VERSION_EVENT = "get_ffmpeg_version";
 export const INVOKE_FFMPEG_DOWNLOAD_EVENT = "download_ffmpeg";
+export const INVOKE_CHECK_APP_UPDATE = "check_app_update";
+export const INVOKE_INSTALL_APP_UPDATE = "install_app_update";
 // Listen
+export const APP_UPDATE_PROGRESS_EVENT = "app-update-progress-event";
 export const RENDERING_EVENT = "rendering-event";
 export const RENDER_SUCCESS_EVENT = "render-success-event";
 export const RENDER_ERROR_EVENT = "rendering-error-event";

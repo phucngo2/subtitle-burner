@@ -12,6 +12,8 @@ pub fn register_commands(builder: Builder<Wry>) -> Builder<Wry> {
         commands::ffmpeg_commands::download_ffmpeg,
         commands::ffmpeg_commands::uninstall_ffmpeg,
         commands::file_commands::open_file,
-        commands::file_commands::file_exists
+        commands::file_commands::file_exists,
+        commands::update_commands::check_app_update,
+        commands::update_commands::install_app_update
     ])
 }

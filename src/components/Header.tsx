@@ -12,7 +12,7 @@ export const Header: Component<Props> = (props) => {
   return (
     <h1 class="flex items-center gap-2.5 font-semibold text-2xl tracking-tight">
       <Show when={props.icon}>
-        <span class="text-primary flex shrink-0">{props.icon}</span>
+        <span class="flex shrink-0">{props.icon}</span>
       </Show>
       {props.title}
       {props.suffix}

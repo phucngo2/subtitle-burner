@@ -2,9 +2,7 @@ import {
   ERROR_PATH,
   HOME_PATH,
   RENDERING_PATH,
-  SETTINGS_PATH,
   SUCCESS_PATH,
-  THEME_PATH,
 } from "@/config/routes.config";
 import {
   FFMPEG_STATE,
@@ -30,6 +28,8 @@ import {
   previewProgress,
   setOutputExists,
   setRenderOutcome,
+  setUpdateScenario,
+  updateScenario,
 } from "./tauri-core";
 import { emitPreview } from "./tauri-event";
 import { DRAG_DROP_EVENT } from "./tauri-webview";
@@ -79,8 +79,6 @@ export default function PreviewControls() {
           onChange={(event) => changeScreen(event.currentTarget.value)}
         >
           <option value={HOME_PATH}>Home</option>
-          <option value={THEME_PATH}>Theme</option>
-          <option value={SETTINGS_PATH}>Settings</option>
           <option value={RENDERING_PATH}>Rendering</option>
           <option value={SUCCESS_PATH}>Success</option>
           <option value={ERROR_PATH}>Error</option>
@@ -139,6 +137,22 @@ export default function PreviewControls() {
         >
           <option value="new">Does not exist</option>
           <option value="exists">Already exists</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        Update check
+        <select
+          class="select select-sm"
+          value={updateScenario}
+          onChange={(event) =>
+            setUpdateScenario(
+              event.currentTarget.value as typeof updateScenario,
+            )
+          }
+        >
+          <option value="up-to-date">Up to date</option>
+          <option value="available">New version available</option>
+          <option value="error">Check fails</option>
         </select>
       </label>
       <button
