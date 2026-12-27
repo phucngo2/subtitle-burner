@@ -1,4 +1,6 @@
 pub const MAIN_WINDOW: &str = "main";
+/// Separate window that shows the progress and result of a render
+pub const RENDER_WINDOW_PREFIX: &str = "render-";
 
 pub const RENDERING_EVENT: &str = "rendering-event";
 pub const RENDER_SUCCESS_EVENT: &str = "render-success-event";

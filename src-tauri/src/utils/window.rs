@@ -1,6 +1,10 @@
 use std::error::Error;
 
-use tauri::{App, LogicalSize, Manager};
+use tauri::{App, LogicalSize, Manager, Window, WindowEvent};
+
+use crate::commands::ffmpeg_commands::stop_render;
+use crate::models::render_state::RenderState;
+use crate::utils::consts;
 
 const MAX_WIDTH: f64 = 768.0;
 const MAX_HEIGHT: f64 = 1024.0;
@@ -30,4 +34,17 @@ pub fn setup_window(app: &mut App) -> Result<(), Box<dyn Error>> {
     }
 
     Ok(())
+}
+
+/// Closing a render window stops that window's render (the partial output is deleted by the render thread)
+pub fn on_window_event(window: &Window, event: &WindowEvent) {
+    if !window.label().starts_with(consts::RENDER_WINDOW_PREFIX) {
+        return;
+    }
+    if let WindowEvent::CloseRequested { .. } = event {
+        let state = window.state::<RenderState>();
+        if let Err(err) = stop_render(&state, window.label()) {
+            eprintln!("Failed to stop rendering on window close: {}", err);
+        }
+    }
 }

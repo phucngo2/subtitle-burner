@@ -4,29 +4,26 @@ import {
   VIDEO_FILE_EXTENSIONS,
 } from "@/config/file-extensions.config";
 import { DEV_AUTO_FILL_EVENT } from "@/config/events.config";
-import { RENDERING_PATH } from "@/config/routes.config";
 import { OverwriteDialog } from "@/components/OverwriteDialog";
 import { PreviewFramePanel } from "@/components/PreviewFramePanel";
 import { useInvokeFileExistsEvent } from "@/events/use-invoke-file-exists.event";
 import { useInvokeOpenFileEvent } from "@/events/use-invoke-open-file.event";
 import { useInvokeOutputPreviewEvent } from "@/events/use-invoke-output-preview.event";
-import { useInvokeRenderEvent } from "@/events/use-invoke-render.event";
 import { useInvokeSubtitleEncodingEvent } from "@/events/use-invoke-subtitle-encoding.event";
 import { useListenFileDrop } from "@/events/use-listen-file-drop.event";
 import { ffmpegVersion } from "@/signals/ffmpeg-info.signal";
 import { allowFileDrop } from "@/signals/allow-file-drop.signal";
 import { overwriteOutput } from "@/signals/overwrite.signal";
 import { outputNameTemplate } from "@/signals/output-name-template.signal";
-import { setRenderInputs } from "@/signals/render-inputs.signal";
 import { showPreviewFrame } from "@/signals/show-preview-frame.signal";
 import { IVideoRenderRequest } from "@/types";
+import { openRenderWindow } from "@/utils/render-window";
 import {
   applyOutputNameTemplate,
   generateVideoExtension,
   generateVideoOutputPath,
   getFileValidator,
 } from "@/utils";
-import { useNavigate } from "@solidjs/router";
 import { createForm } from "@tanstack/solid-form";
 import {
   EyeIcon,
@@ -47,13 +44,12 @@ import {
 } from "solid-js";
 
 export const RenderForm: Component<{}> = () => {
-  const invokeRenderEvent = useInvokeRenderEvent();
   const invokeFileExistsEvent = useInvokeFileExistsEvent();
   const invokeOutputPreview = useInvokeOutputPreviewEvent();
   const invokeOpenFile = useInvokeOpenFileEvent();
   const invokeSubtitleEncoding = useInvokeSubtitleEncodingEvent();
-  const navigate = useNavigate();
   const [isDropActive, setIsDropActive] = createSignal(false);
+  const [renderError, setRenderError] = createSignal("");
   const [outputPreviewBusy, setOutputPreviewBusy] = createSignal(false);
   const [outputPreviewError, setOutputPreviewError] = createSignal("");
 
@@ -61,13 +57,13 @@ export const RenderForm: Component<{}> = () => {
   const [pendingRequest, setPendingRequest] =
     createSignal<IVideoRenderRequest | null>(null);
 
-  const startRender = (request: IVideoRenderRequest) => {
-    setRenderInputs({
-      inputVideo: request.inputVideo,
-      subtitleFile: request.subtitleFile,
-    });
-    invokeRenderEvent(request);
-    navigate(RENDERING_PATH);
+  const startRender = async (request: IVideoRenderRequest) => {
+    setRenderError("");
+    try {
+      await openRenderWindow(request);
+    } catch (err) {
+      setRenderError(`Could not open the rendering window: ${String(err)}`);
+    }
   };
 
   const form = createForm(() => ({
@@ -287,9 +283,9 @@ export const RenderForm: Component<{}> = () => {
           Render
         </Button>
       </div>
-      <Show when={outputPreviewError()}>
+      <Show when={outputPreviewError() || renderError()}>
         <p class="text-error text-sm mt-2 break-words" role="alert">
-          {outputPreviewError()}
+          {outputPreviewError() || renderError()}
         </p>
       </Show>
       <OverwriteDialog

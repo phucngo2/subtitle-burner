@@ -15,7 +15,8 @@ fn main() {
                     .pubkey(commands::update_commands::UPDATER_PUBKEY.unwrap_or_default())
                     .build(),
             )
-            .setup(utils::window::setup_window),
+            .setup(utils::window::setup_window)
+            .on_window_event(utils::window::on_window_event),
     )
     .run(tauri::generate_context!())
     .expect("error while running tauri application");

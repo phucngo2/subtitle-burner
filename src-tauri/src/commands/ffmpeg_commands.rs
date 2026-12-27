@@ -8,10 +8,11 @@ use std::io::{Read, Write};
 use std::path::Path;
 use serde::Serialize;
 use std::sync::atomic::Ordering;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
 
 use crate::models::{
-    render_info::RenderInfo, render_progress::RenderProgress, render_state::RenderState,
+    render_info::RenderInfo, render_progress::RenderProgress,
+    render_state::{RenderJob, RenderState},
 };
 use crate::utils::consts;
 use crate::utils::ffmpeg_args::{
@@ -26,125 +27,148 @@ struct DownloadProgress {
     total_mb: f64,
 }
 
-/// Tells the UI the render failed. An empty message means the reason is not known.
-fn emit_render_failure(app_handle: &AppHandle, message: &str) {
+/// Tells the render window the render failed. An empty message means the reason is not known.
+fn emit_render_failure(app_handle: &AppHandle, label: &str, message: &str) {
     app_handle
-        .emit_to(consts::MAIN_WINDOW, consts::RENDERING_ERROR_EVENT, message)
+        .emit_to(label, consts::RENDERING_ERROR_EVENT, message)
         .unwrap_or_else(|err| {
             eprintln!("Failed to emit render failure event: {}", err);
         });
 }
 
+/// Starts a render for the window it was requested from. The window's render is registered
+/// until the render thread ends, so that window's cancel and close can stop it.
 fn run_render(
     app_handle: AppHandle,
+    label: String,
     plan: Result<(Vec<String>, Option<TempFile>), String>,
     output_video: String,
 ) {
-    thread::spawn(move || {
-        // The temporary subtitle copy (if any) is deleted when this thread ends
-        let (args, _temp_subtitle) = match plan {
-            Ok(plan) => plan,
-            Err(err) => {
-                eprintln!("Failed to prepare the render: {}", err);
-                emit_render_failure(&app_handle, &err);
-                return;
-            }
-        };
-
-        let state = app_handle.state::<RenderState>();
-        let mut total_secs: f64 = 0.0;
-
-        let mut child = match FfmpegCommand::new().args(&args).spawn() {
-            Ok(child) => child,
-            Err(err) => {
-                eprintln!("Failed to start ffmpeg: {}", err);
-                emit_render_failure(&app_handle, "");
-                return;
-            }
-        };
-        let events = match child.iter() {
-            Ok(events) => events,
-            Err(err) => {
-                eprintln!("Failed to read ffmpeg output: {}", err);
-                let _ = child.kill();
-                emit_render_failure(&app_handle, "");
-                return;
-            }
-        };
-
-        // Share the process so `cancel_render` can kill it while the events are consumed
-        *state.child.lock().unwrap() = Some(child);
-
-        let result: Result<(), std::io::Error> = events
-            .filter_map(|event| match event {
-                FfmpegEvent::ParsedDuration(duration) => {
-                    // Only the first input's duration is used for the percentage
-                    if total_secs == 0.0 {
-                        total_secs = duration.duration;
-                    }
-                    None
-                }
-                FfmpegEvent::Progress(progress) => Some(RenderProgress::new(
-                    progress.bitrate_kbps,
-                    progress.fps,
-                    progress.frame,
-                    progress.size_kb,
-                    progress.speed,
-                    progress.time,
-                    total_secs,
-                )),
-                _ => None,
-            })
-            .try_for_each(|progress: RenderProgress| {
-                app_handle
-                    .emit_to(consts::MAIN_WINDOW, consts::RENDERING_EVENT, progress)
-                    .map_err(|err: tauri::Error| {
-                        eprintln!("Error emitting rendering event: {}", err);
-                        // Return an error to stop iteration
-                        std::io::Error::new(std::io::ErrorKind::Other, "Event emission error")
-                    })
-            });
-
-        // Take the process out first so the lock is not held while waiting for it
-        let finished_child = state.child.lock().unwrap().take();
-        if let Some(mut child) = finished_child {
-            if result.is_err() {
-                let _ = child.kill();
-            }
-            let _ = child.wait();
-        }
-
-        if state.cancelled.swap(false, Ordering::SeqCst) {
-            // The process has exited, so the partial output is no longer locked
-            if let Err(err) = std::fs::remove_file(&output_video) {
-                if err.kind() != std::io::ErrorKind::NotFound {
-                    eprintln!("Failed to delete the cancelled render output: {}", err);
-                }
-            }
-            // Lets the UI know the cancellation (including the cleanup) is complete
-            app_handle
-                .emit_to(consts::MAIN_WINDOW, consts::RENDER_CANCELLED_EVENT, ())
-                .unwrap_or_else(|err| {
-                    eprintln!("Failed to emit render cancelled event: {}", err);
-                });
+    let job = match app_handle.state::<RenderState>().start(&label, &output_video) {
+        Ok(job) => job,
+        Err(err) => {
+            emit_render_failure(&app_handle, &label, &err);
             return;
         }
+    };
 
-        if let Err(err) = result {
-            eprintln!("Error during rendering: {}", err);
-            emit_render_failure(&app_handle, "");
-        } else {
-            app_handle
-                .emit_to(
-                    consts::MAIN_WINDOW,
-                    consts::RENDER_SUCCESS_EVENT,
-                    output_video,
-                )
-                .unwrap_or_else(|err| {
-                    eprintln!("Failed to emit render success event: {}", err);
-                });
-        }
+    thread::spawn(move || {
+        execute_render(&app_handle, &label, &job, plan, output_video);
+        app_handle.state::<RenderState>().finish(&label);
     });
+}
+
+fn execute_render(
+    app_handle: &AppHandle,
+    label: &str,
+    job: &RenderJob,
+    plan: Result<(Vec<String>, Option<TempFile>), String>,
+    output_video: String,
+) {
+    // The temporary subtitle copy (if any) is deleted when this function ends
+    let (args, _temp_subtitle) = match plan {
+        Ok(plan) => plan,
+        Err(err) => {
+            eprintln!("Failed to prepare the render: {}", err);
+            emit_render_failure(app_handle, label, &err);
+            return;
+        }
+    };
+
+    let mut total_secs: f64 = 0.0;
+
+    let mut child = match FfmpegCommand::new().args(&args).spawn() {
+        Ok(child) => child,
+        Err(err) => {
+            eprintln!("Failed to start ffmpeg: {}", err);
+            emit_render_failure(app_handle, label, "");
+            return;
+        }
+    };
+    let events = match child.iter() {
+        Ok(events) => events,
+        Err(err) => {
+            eprintln!("Failed to read ffmpeg output: {}", err);
+            let _ = child.kill();
+            emit_render_failure(app_handle, label, "");
+            return;
+        }
+    };
+
+    // Share the process so the stop commands can kill it while the events are consumed
+    *job.child.lock().unwrap() = Some(child);
+    // A stop requested before the process was shared could not kill it, so do it now
+    if job.cancelled.load(Ordering::SeqCst) {
+        if let Some(child) = job.child.lock().unwrap().as_mut() {
+            let _ = child.kill();
+        }
+    }
+
+    let result: Result<(), std::io::Error> = events
+        .filter_map(|event| match event {
+            FfmpegEvent::ParsedDuration(duration) => {
+                // Only the first input's duration is used for the percentage
+                if total_secs == 0.0 {
+                    total_secs = duration.duration;
+                }
+                None
+            }
+            FfmpegEvent::Progress(progress) => Some(RenderProgress::new(
+                progress.bitrate_kbps,
+                progress.fps,
+                progress.frame,
+                progress.size_kb,
+                progress.speed,
+                progress.time,
+                total_secs,
+            )),
+            _ => None,
+        })
+        .try_for_each(|progress: RenderProgress| {
+            app_handle
+                .emit_to(label, consts::RENDERING_EVENT, progress)
+                .map_err(|err: tauri::Error| {
+                    eprintln!("Error emitting rendering event: {}", err);
+                    // Return an error to stop iteration
+                    std::io::Error::new(std::io::ErrorKind::Other, "Event emission error")
+                })
+        });
+
+    // Take the process out first so the lock is not held while waiting for it
+    let finished_child = job.child.lock().unwrap().take();
+    if let Some(mut child) = finished_child {
+        if result.is_err() {
+            let _ = child.kill();
+        }
+        let _ = child.wait();
+    }
+
+    if job.cancelled.swap(false, Ordering::SeqCst) {
+        // The process has exited, so the partial output is no longer locked
+        if let Err(err) = std::fs::remove_file(&output_video) {
+            if err.kind() != std::io::ErrorKind::NotFound {
+                eprintln!("Failed to delete the cancelled render output: {}", err);
+            }
+        }
+        // Lets the UI know the cancellation (including the cleanup) is complete
+        app_handle
+            .emit_to(label, consts::RENDER_CANCELLED_EVENT, ())
+            .unwrap_or_else(|err| {
+                eprintln!("Failed to emit render cancelled event: {}", err);
+            });
+        return;
+    }
+
+    if let Err(err) = result {
+        eprintln!("Error during rendering: {}", err);
+        emit_render_failure(app_handle, label, "");
+    } else {
+        app_handle
+            .emit_to(label, consts::RENDER_SUCCESS_EVENT, output_video)
+            .unwrap_or_else(|err| {
+                eprintln!("Failed to emit render success event: {}", err);
+            });
+    }
 }
 
 /// Builds the ffmpeg arguments for a render. Non-UTF-8 subtitles are converted to a temporary copy,
@@ -181,15 +205,19 @@ pub(crate) fn build_render_plan(
 }
 
 #[tauri::command]
-pub fn render(render_info: RenderInfo, app_handle: AppHandle) {
+pub fn render(render_info: RenderInfo, window: WebviewWindow, app_handle: AppHandle) {
     let plan = build_render_plan(&render_info, true, None);
-    run_render(app_handle, plan, render_info.output_video);
+    run_render(app_handle, window.label().to_string(), plan, render_info.output_video);
 }
 
 #[tauri::command]
-pub fn render_without_subtitles(render_info: RenderInfo, app_handle: AppHandle) {
+pub fn render_without_subtitles(
+    render_info: RenderInfo,
+    window: WebviewWindow,
+    app_handle: AppHandle,
+) {
     let plan = build_render_plan(&render_info, false, None);
-    run_render(app_handle, plan, render_info.output_video);
+    run_render(app_handle, window.label().to_string(), plan, render_info.output_video);
 }
 
 /// Lists the video encoders supported by the installed FFmpeg (see `VIDEO_ENCODERS`).
@@ -201,21 +229,31 @@ pub async fn get_video_encoders() -> Result<Vec<String>, String> {
     encoders
 }
 
-/// Stops the running render. The render thread deletes the partial output once ffmpeg has exited
-/// and then emits `RENDER_CANCELLED_EVENT`. Returns false when there was nothing to cancel.
+/// Stops the render of the window that called it. The render thread deletes the partial output once
+/// ffmpeg has exited and then emits `RENDER_CANCELLED_EVENT`. Returns false when there was nothing to cancel.
 #[tauri::command]
-pub fn cancel_render(state: State<'_, RenderState>) -> Result<bool, String> {
-    let mut guard = state.child.lock().map_err(|err| err.to_string())?;
+pub fn cancel_render(window: WebviewWindow, state: State<'_, RenderState>) -> Result<bool, String> {
+    stop_render(&state, window.label())
+}
+
+/// Kills the ffmpeg process of the render started from the window with this label, if any.
+/// Shared by the cancel command and the render window closing.
+pub fn stop_render(state: &RenderState, label: &str) -> Result<bool, String> {
+    let Some(job) = state.get(label) else {
+        return Ok(false);
+    };
+    job.cancelled.store(true, Ordering::SeqCst);
+    let mut guard = job.child.lock().map_err(|err| err.to_string())?;
     match guard.as_mut() {
         Some(child) => {
-            state.cancelled.store(true, Ordering::SeqCst);
             if let Err(err) = child.kill() {
-                state.cancelled.store(false, Ordering::SeqCst);
+                job.cancelled.store(false, Ordering::SeqCst);
                 return Err(format!("Failed to stop rendering: {}", err));
             }
             Ok(true)
         }
-        None => Ok(false),
+        // The render thread has not started ffmpeg yet; it stops it as soon as it does
+        None => Ok(true),
     }
 }
 

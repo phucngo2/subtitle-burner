@@ -8,8 +8,6 @@ import {
 } from "lucide-solid";
 import { Component, createSignal, For, onCleanup, onMount } from "solid-js";
 import { ProgressBar } from "./ProgressBar";
-import { useListenRenderingEvent } from "@/events/use-listen-rendering-progress.event";
-import { createStore } from "solid-js/store";
 import { IVideoRenderProgressInfo } from "@/types";
 import {
   formatBitrate,
@@ -20,17 +18,14 @@ import {
 
 const NO_TIME = "--:--";
 
-export const RenderProgressInfo: Component<{}> = () => {
-  const [store, setStore] =
-    createStore<IVideoRenderProgressInfo>(storeInitialValue);
+interface Props {
+  progress: IVideoRenderProgressInfo;
+}
+
+export const RenderProgressInfo: Component<Props> = (props) => {
   const [elapsed, setElapsed] = createSignal(0);
 
-  useListenRenderingEvent((event) => {
-    setStore(event.payload as IVideoRenderProgressInfo);
-  });
-
   onMount(() => {
-    setStore(storeInitialValue);
     const startedAt = Date.now();
     const timer = window.setInterval(
       () => setElapsed((Date.now() - startedAt) / 1000),
@@ -39,7 +34,7 @@ export const RenderProgressInfo: Component<{}> = () => {
     onCleanup(() => window.clearInterval(timer));
   });
 
-  const percent = () => store.percent ?? undefined;
+  const percent = () => props.progress.percent ?? undefined;
 
   // Extrapolates from how long the render has taken so far
   const remaining = () => {
@@ -49,20 +44,20 @@ export const RenderProgressInfo: Component<{}> = () => {
   };
 
   const processedTime = () => {
-    const seconds = parseFfmpegTime(store.time);
+    const seconds = parseFfmpegTime(props.progress.time);
     return seconds === undefined ? NO_TIME : formatDuration(seconds);
   };
 
   const metrics = () => [
-    { label: "FPS", value: store.fps.toLocaleString(), Icon: ActivityIcon },
-    { label: "Speed", value: `${store.speed.toFixed(1)}x`, Icon: ZapIcon },
-    { label: "Bitrate", value: formatBitrate(store.bitrate_kbps), Icon: GaugeIcon },
+    { label: "FPS", value: props.progress.fps.toLocaleString(), Icon: ActivityIcon },
+    { label: "Speed", value: `${props.progress.speed.toFixed(1)}x`, Icon: ZapIcon },
+    { label: "Bitrate", value: formatBitrate(props.progress.bitrate_kbps), Icon: GaugeIcon },
     {
       label: "Size",
-      value: humanFileSize(store.size_kb * 1000, true),
+      value: humanFileSize(props.progress.size_kb * 1000, true),
       Icon: HardDriveIcon,
     },
-    { label: "Frames", value: store.frame.toLocaleString(), Icon: ClapperboardIcon },
+    { label: "Frames", value: props.progress.frame.toLocaleString(), Icon: ClapperboardIcon },
     { label: "Processed", value: processedTime(), Icon: ClockIcon },
   ];
 
@@ -104,7 +99,7 @@ export const RenderProgressInfo: Component<{}> = () => {
   );
 };
 
-const storeInitialValue = {
+export const initialRenderProgress: IVideoRenderProgressInfo = {
   bitrate_kbps: 0,
   fps: 0,
   frame: 0,

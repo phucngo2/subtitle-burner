@@ -1,9 +1,4 @@
-import {
-  ERROR_PATH,
-  HOME_PATH,
-  RENDERING_PATH,
-  SUCCESS_PATH,
-} from "@/config/routes.config";
+import { HOME_PATH } from "@/config/routes.config";
 import {
   FFMPEG_STATE,
   ffmpegState,
@@ -18,14 +13,11 @@ import { THEMES } from "@/config/themes.config";
 import { IVideoRenderRequest } from "@/types";
 import { appTheme, setAppTheme } from "@/signals";
 import { capitalizeFirstLetter } from "@/utils";
-import { useLocation, useNavigate } from "@solidjs/router";
+import { useLocation } from "@solidjs/router";
 import { WandSparklesIcon } from "lucide-solid";
 import { For } from "solid-js";
 import {
-  cancelPreviewRender,
-  PREVIEW_OUTPUT,
   PREVIEW_VERSION,
-  previewProgress,
   setOutputExists,
   setRenderOutcome,
   setUpdateScenario,
@@ -43,19 +35,7 @@ const DROP_PREVIEW_VIDEO = "C:\\Preview\\dropped-video.mkv";
 const DROP_PREVIEW_SUBTITLE = "C:\\Preview\\dropped-subtitles.ass";
 
 export default function PreviewControls() {
-  const navigate = useNavigate();
   const location = useLocation();
-
-  const changeScreen = (path: string) => {
-    cancelPreviewRender();
-    navigate(path, {
-      state:
-        path === SUCCESS_PATH ? { outputFilePath: PREVIEW_OUTPUT } : undefined,
-    });
-    if (path === RENDERING_PATH) {
-      window.setTimeout(() => previewProgress(3), 300);
-    }
-  };
 
   const changeFFmpegState = (state: string) => {
     setFFmpegState(state);
@@ -71,19 +51,6 @@ export default function PreviewControls() {
       aria-label="UI preview controls"
     >
       <div class="w-full font-bold">UI preview — simulated backend</div>
-      <label class="flex flex-col gap-1">
-        Screen
-        <select
-          class="select select-sm"
-          value={location.pathname}
-          onChange={(event) => changeScreen(event.currentTarget.value)}
-        >
-          <option value={HOME_PATH}>Home</option>
-          <option value={RENDERING_PATH}>Rendering</option>
-          <option value={SUCCESS_PATH}>Success</option>
-          <option value={ERROR_PATH}>Error</option>
-        </select>
-      </label>
       <label class="flex flex-col gap-1">
         FFmpeg
         <select

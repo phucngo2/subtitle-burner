@@ -13,11 +13,3 @@ export interface IVideoRenderProgressInfo {
   percent?: number | null;
   time: string;
 }
-
-export interface ISuccessState {
-  outputFilePath: string;
-}
-
-export interface IErrorState {
-  message?: string;
-}

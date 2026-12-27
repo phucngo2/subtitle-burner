@@ -1,40 +1,93 @@
-import { Header, RenderProgressInfo } from "@/components";
+import { Header } from "@/components";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { PathChip } from "@/components/PathChip";
 import { PreviewFramePanel } from "@/components/PreviewFramePanel";
+import {
+  initialRenderProgress,
+  RenderProgressInfo,
+} from "@/components/RenderProgressInfo";
 import { WaveDots } from "@/components/WaveDots";
-import { ERROR_PATH, HOME_PATH, SUCCESS_PATH } from "@/config/routes.config";
+import {
+  RENDER_ERROR_EVENT,
+  RENDER_SUCCESS_EVENT,
+  RENDERING_EVENT,
+} from "@/config/events.config";
 import { useInvokeCancelRenderEvent } from "@/events/use-invoke-cancel-render.event";
-import { useListenRenderResult } from "@/events/use-listen-render-result.event";
-import { renderInputs } from "@/signals/render-inputs.signal";
+import { useInvokeRenderEvent } from "@/events/use-invoke-render.event";
+import { useOpenOutputPath } from "@/hooks";
 import { showPreviewFrame } from "@/signals/show-preview-frame.signal";
-import { useNavigate } from "@solidjs/router";
-import { CircleXIcon, FilmIcon, OctagonXIcon } from "lucide-solid";
-import { Component, createSignal, Show } from "solid-js";
+import { getRenderRequest } from "@/utils/render-window";
+import { IVideoRenderProgressInfo } from "@/types";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { listen, UnlistenFn } from "@tauri-apps/api/event";
+import {
+  CircleCheckBigIcon,
+  CircleXIcon,
+  FileIcon,
+  FilmIcon,
+  FolderSearch,
+  OctagonXIcon,
+  XIcon,
+} from "lucide-solid";
+import {
+  Component,
+  createSignal,
+  onCleanup,
+  onMount,
+  Show,
+} from "solid-js";
 
+type Stage = "rendering" | "success" | "error";
+
+/**
+ * Content of the separate render window. It listens for the render events first,
+ * then starts the render, so no progress event is missed.
+ */
 const RenderProgress: Component<{}> = () => {
-  const navigate = useNavigate();
+  const request = getRenderRequest();
+  const invokeRenderEvent = useInvokeRenderEvent();
   const invokeCancelRender = useInvokeCancelRenderEvent();
+
+  const [stage, setStage] = createSignal<Stage>("rendering");
+  const [progress, setProgress] =
+    createSignal<IVideoRenderProgressInfo>(initialRenderProgress);
+  const [outputFilePath, setOutputFilePath] = createSignal("");
+  const [errorMessage, setErrorMessage] = createSignal("");
+  const { error: openError, openFile, openFileLocation } = useOpenOutputPath(
+    outputFilePath,
+  );
 
   const [confirmOpen, setConfirmOpen] = createSignal(false);
   const [cancelling, setCancelling] = createSignal(false);
   const [cancelError, setCancelError] = createSignal("");
 
-  useListenRenderResult({
-    onSuccess(event) {
-      navigate(SUCCESS_PATH, {
-        state: {
-          outputFilePath: event.payload,
-        },
-      });
-    },
-    onError(event) {
-      const message = typeof event.payload === "string" ? event.payload : "";
-      navigate(ERROR_PATH, {
-        state: {
-          message,
-        },
-      });
-    },
+  const closeWindow = () => getCurrentWindow().close();
+
+  const listeners: Promise<UnlistenFn[]> = Promise.all([
+    listen<IVideoRenderProgressInfo>(RENDERING_EVENT, (event) =>
+      setProgress(event.payload),
+    ),
+    listen<string>(RENDER_SUCCESS_EVENT, (event) => {
+      setOutputFilePath(event.payload);
+      setStage("success");
+    }),
+    listen<unknown>(RENDER_ERROR_EVENT, (event) => {
+      setErrorMessage(typeof event.payload === "string" ? event.payload : "");
+      setStage("error");
+    }),
+  ]);
+
+  onMount(() => {
+    if (!request.inputVideo) {
+      setErrorMessage("No video was selected for rendering.");
+      setStage("error");
+      return;
+    }
+    listeners.then(() => invokeRenderEvent(request));
+  });
+
+  onCleanup(() => {
+    listeners.then((unlisten) => unlisten.forEach((fn) => fn()));
   });
 
   const openConfirm = () => {
@@ -47,8 +100,8 @@ const RenderProgress: Component<{}> = () => {
     setCancelling(true);
     const cancelled = await invokeCancelRender();
     if (cancelled) {
-      // The dialog goes away with the page
-      navigate(HOME_PATH);
+      // The partial output is already deleted, so the window can close
+      await closeWindow();
     } else {
       setCancelling(false);
       setCancelError("Could not cancel the rendering. Please try again.");
@@ -56,23 +109,66 @@ const RenderProgress: Component<{}> = () => {
   };
 
   return (
-    <div class="flex flex-col items-center gap-8">
-      <Header title="Rendering" icon={<FilmIcon size={24} />} suffix={<WaveDots />} />
-      <RenderProgressInfo />
-      <Show when={showPreviewFrame() && renderInputs().inputVideo}>
-        <div class="w-full max-w-3xl">
-          <PreviewFramePanel
-            inputVideo={renderInputs().inputVideo}
-            subtitleFile={renderInputs().subtitleFile}
-            disabled={false}
-          />
+    <div class="w-full flex flex-col items-center gap-6">
+      <Show when={stage() === "rendering"}>
+        <Header title="Rendering" icon={<FilmIcon size={24} />} suffix={<WaveDots />} />
+        <RenderProgressInfo progress={progress()} />
+        <Show when={showPreviewFrame()}>
+          <div class="w-full max-w-3xl">
+            <PreviewFramePanel
+              inputVideo={request.inputVideo}
+              subtitleFile={request.subtitleFile}
+              disabled={false}
+            />
+          </div>
+        </Show>
+        <button type="button" class="btn btn-soft btn-error" onClick={openConfirm}>
+          <CircleXIcon size={16} />
+          <span>Cancel Rendering</span>
+        </button>
+      </Show>
+      <Show when={stage() === "success"}>
+        <div class="flex flex-col items-center gap-4 surface-card p-8 w-full">
+          <CircleCheckBigIcon class="result-icon text-success" size={48} strokeWidth={2} />
+          <Header title="Success!" />
+          <PathChip path={outputFilePath()} />
         </div>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button class="btn" onClick={openFileLocation}>
+            <FolderSearch />
+            <span>File Location</span>
+          </button>
+          <button class="btn" onClick={openFile}>
+            <FileIcon />
+            <span>Open File</span>
+          </button>
+          <button class="btn btn-primary" onClick={closeWindow}>
+            <XIcon />
+            <span>Close</span>
+          </button>
+        </div>
+        <Show when={openError()}>
+          <p class="text-error text-sm" role="alert">
+            {openError()}
+          </p>
+        </Show>
+      </Show>
+      <Show when={stage() === "error"}>
+        <div class="flex flex-col items-center gap-4 surface-card p-8 w-full">
+          <CircleXIcon class="result-icon text-error" size={48} strokeWidth={2} />
+          <Header title="Failed!" />
+          <Show when={errorMessage()}>
+            <p class="text-sm text-center text-error break-words" role="alert">
+              {errorMessage()}
+            </p>
+          </Show>
+        </div>
+        <button class="btn btn-primary" onClick={closeWindow}>
+          <XIcon />
+          <span>Close</span>
+        </button>
       </Show>
 
-      <button type="button" class="btn btn-soft btn-error" onClick={openConfirm}>
-        <CircleXIcon size={16} />
-        <span>Cancel Rendering</span>
-      </button>
       <ConfirmDialog
         open={confirmOpen()}
         title="Cancel rendering?"
