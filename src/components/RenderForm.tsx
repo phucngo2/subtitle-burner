@@ -9,6 +9,7 @@ import { OverwriteDialog } from "@/components/OverwriteDialog";
 import { Toggle } from "@/components/Toggle";
 import { useInvokeFileExistsEvent } from "@/events/use-invoke-file-exists.event";
 import { useInvokeRenderEvent } from "@/events/use-invoke-render.event";
+import { useListenFileDrop } from "@/events/use-listen-file-drop.event";
 import { ffmpegVersion } from "@/signals/ffmpeg-info.signal";
 import { overwriteOutput, setOverwriteOutput } from "@/signals/overwrite.signal";
 import { IVideoRenderRequest } from "@/types";
@@ -33,6 +34,7 @@ export const RenderForm: Component<{}> = () => {
   const invokeRenderEvent = useInvokeRenderEvent();
   const invokeFileExistsEvent = useInvokeFileExistsEvent();
   const navigate = useNavigate();
+  const [isDropActive, setIsDropActive] = createSignal(false);
 
   // Set while waiting for the user to confirm overwriting an existing output file
   const [pendingRequest, setPendingRequest] =
@@ -69,6 +71,23 @@ export const RenderForm: Component<{}> = () => {
   const handleClearAll = () => {
     form.reset();
   };
+
+  // Fills the first dropped video and subtitle file; other files are ignored
+  const handleFileDrop = (paths: string[]) => {
+    const matches = (extensions: string[]) =>
+      paths.find((path) =>
+        extensions.includes(generateVideoExtension(path).toLowerCase()),
+      );
+    const video = matches(VIDEO_FILE_EXTENSIONS);
+    const subtitle = matches(SUBTITLE_FILE_EXTENSIONS);
+    if (video) form.setFieldValue("inputVideo", video);
+    if (subtitle) form.setFieldValue("subtitleFile", subtitle);
+  };
+
+  useListenFileDrop({
+    onHover: setIsDropActive,
+    onDrop: handleFileDrop,
+  });
 
   if (import.meta.env.DEV) {
     const handleAutoFill = (event: Event) => {
@@ -112,6 +131,7 @@ export const RenderForm: Component<{}> = () => {
     <form
       onSubmit={handleSubmit}
       class="surface-card flex flex-col w-full gap-0.5 items-center p-8"
+      classList={{ "drop-active": isDropActive() }}
     >
       <form.Field
         name="inputVideo"

@@ -14,7 +14,7 @@ export default defineConfig(({ command, mode }) => ({
     alias:
       command === "serve" && mode === "ui"
         ? [
-            ...["core", "event", "app"].map((module) => ({
+            ...["core", "event", "app", "webview"].map((module) => ({
               find: `@tauri-apps/api/${module}`,
               replacement: previewModule(module),
             })),

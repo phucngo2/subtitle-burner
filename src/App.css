@@ -83,7 +83,13 @@ body {
     inset 0 1px 0 var(--glass-highlight);
 }
 
-/* ---------- Inputs ---------- */
+/* Shown while files are dragged over the window */
+.surface-card.drop-active {
+  outline: 2px dashed color-mix(in oklab, var(--color-primary) 70%, transparent);
+  outline-offset: 6px;
+  transition: outline-color 0.2s ease;
+}
+
 .input {
   background: var(--glass-bg-soft);
   -webkit-backdrop-filter: blur(12px) saturate(160%);

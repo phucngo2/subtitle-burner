@@ -31,12 +31,16 @@ import {
   setOutputExists,
   setRenderOutcome,
 } from "./tauri-core";
+import { emitPreview } from "./tauri-event";
+import { DRAG_DROP_EVENT } from "./tauri-webview";
 
 const AUTO_FILL_VALUES: IVideoRenderRequest = {
   inputVideo: "C:\\Preview\\video.mp4",
   subtitleFile: "C:\\Preview\\subtitles.srt",
   outputVideo: "demo_output",
 };
+const DROP_PREVIEW_VIDEO = "C:\\Preview\\dropped-video.mkv";
+const DROP_PREVIEW_SUBTITLE = "C:\\Preview\\dropped-subtitles.ass";
 
 export default function PreviewControls() {
   const navigate = useNavigate();
@@ -154,6 +158,25 @@ export default function PreviewControls() {
       >
         <WandSparklesIcon size={14} />
         Auto fill form
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline self-end"
+        disabled={location.pathname !== HOME_PATH}
+        title={
+          location.pathname === HOME_PATH
+            ? undefined
+            : "Switch to the Home screen to simulate a file drop"
+        }
+        onClick={() =>
+          emitPreview(DRAG_DROP_EVENT, {
+            type: "drop",
+            paths: [DROP_PREVIEW_VIDEO, DROP_PREVIEW_SUBTITLE],
+            position: { x: 0, y: 0 },
+          })
+        }
+      >
+        Simulate file drop
       </button>
     </aside>
   );
